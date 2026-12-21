@@ -4,28 +4,30 @@
   <meta charset="utf-8">
   <!-- Security policy: only lets this page load files from this site and send the form to Web3Forms.
        Adding an outside service later (e.g. visitor statistics)? Add its address here on every page. See README.md. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pNs1wh7FPb/DdrryrZpnSF6w5yXGbfC5nKE0KQfgX/w='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Klopem | Mohamad Nour Hammadeh, project manager in North Brabant</title>
+  <title>Klopem | Mohamad Nour Hammadeh, developer in North Brabant</title>
   <meta name="description" content="Secure, affordable websites, code, project management, research and print design for businesses in Eindhoven and North Brabant. Request a free, no-obligation quote.">
   <meta name="author" content="Mohamad Nour Hammadeh">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#15110e">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Klopem">
-  <meta property="og:title" content="Klopem | Mohamad Nour Hammadeh, project manager in North Brabant">
+  <meta property="og:title" content="Klopem | Mohamad Nour Hammadeh, developer in North Brabant">
   <meta property="og:description" content="Secure, affordable websites, code, project management, research and print design for businesses in Eindhoven and North Brabant. Request a free, no-obligation quote.">
   <meta property="og:locale" content="en_GB">
   <meta property="og:image" content="https://klopem.github.io/All-Bout-Me/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Klopem: Mohamad Nour Hammadeh, project manager in North Brabant">
+  <meta property="og:image:alt" content="Klopem: Mohamad Nour Hammadeh, developer and project manager in North Brabant">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/newsreader-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/style.css">
-  <script>(function(d){d.classList.add("js");if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window){d.classList.add("motion");setTimeout(function(){if(!window.KLOPEM_MOTION)d.classList.remove("motion")},3000)}})(document.documentElement);</script>
+  <script>document.documentElement.classList.add("js");</script>
   <script src="../assets/js/availability.js" defer></script>
   <script src="../assets/js/footer-config.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
@@ -33,12 +35,12 @@
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <header class="site-header" data-header>
     <div class="container">
       <div class="header-bar">
         <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
           <span class="brand-mark" aria-hidden="true">MNH</span>
-          <span>Klopem</span>
+          <span class="brand-name">Klopem</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
           <span class="nav-toggle-icon" aria-hidden="true"></span>
@@ -46,14 +48,56 @@
         </button>
         <nav class="site-nav" id="site-nav" aria-label="Main menu">
           <ul class="nav-list">
-            <li><a href="index.html" aria-current="page">Home</a></li>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="work.html">Work</a></li>
-            <li><a href="about.html">About</a></li>
+            <li><a href="index.html" data-preview="home" aria-current="page">Home</a></li>
+            <li><a href="services.html" data-preview="services">Services</a></li>
+            <li><a href="#about" data-preview="about">About</a></li>
             <li class="nav-lang"><a href="../index.html" hreflang="nl" lang="nl" title="Naar de Nederlandse versie">Nederlands</a></li>
-            <li class="nav-cta"><a href="contact.html"><span>Contact</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+            <li class="nav-cta"><a class="btn btn-primary" href="contact.html" data-preview="contact"><span>Contact</span></a></li>
           </ul>
         </nav>
+      </div>
+      <div class="nav-preview" aria-hidden="true" data-nav-preview>
+        <div class="pv-pane pv-home" data-pane="home">
+          <a class="pv-item" href="#services" tabindex="-1"><strong>What I can help with</strong><span>Six services, from websites to flyers</span></a>
+          <a class="pv-item" href="#about" tabindex="-1"><strong>About me</strong><span>Who I am and how I work</span></a>
+          <a class="pv-item" href="#languages" tabindex="-1"><strong>In your language</strong><span>Contact in five languages</span></a>
+          <a class="pv-item" href="#process" tabindex="-1"><strong>How we'll work together</strong><span>Five clear steps</span></a>
+        </div>
+        <div class="pv-pane pv-services" data-pane="services">
+          <a class="pv-item" href="services.html#websites" tabindex="-1"><span class="pv-num">01</span><strong>Websites</strong><span>From €250</span></a>
+          <a class="pv-item" href="services.html#software" tabindex="-1"><span class="pv-num">02</span><strong>Code and software</strong><span>From €50</span></a>
+          <a class="pv-item" href="services.html#project-management" tabindex="-1"><span class="pv-num">03</span><strong>Project management</strong><span>From €20</span></a>
+          <a class="pv-item" href="services.html#research" tabindex="-1"><span class="pv-num">04</span><strong>Research and documents</strong><span>From €60</span></a>
+          <a class="pv-item" href="services.html#print-design" tabindex="-1"><span class="pv-num">05</span><strong>Posters and flyers</strong><span>From €40</span></a>
+          <a class="pv-item" href="services.html#maintenance" tabindex="-1"><span class="pv-num">06</span><strong>Maintenance and security</strong><span>From €10 per month</span></a>
+        </div>
+        <div class="pv-pane pv-about" data-pane="about">
+          <div class="name-card name-card-mini" role="group" aria-label="Business card of Mohamad Nour Hammadeh">
+            <div class="card-top">
+              <span class="card-mark" aria-hidden="true">MNH</span>
+              <span class="card-brand">Klopem</span>
+            </div>
+            <div class="card-body">
+              <p class="card-name">Mohamad Nour Hammadeh</p>
+              <p class="card-role">Developer and project manager</p>
+            </div>
+            <div class="card-foot">
+              <span>North Brabant</span>
+              <span>klopemserok@gmail.com</span>
+            </div>
+          </div>
+          <div class="pv-text">
+            <p>A beginner, and honest about it. I'm only happy when everything is right.</p>
+            <a class="text-link" href="#about" tabindex="-1">Read my story</a>
+          </div>
+        </div>
+        <div class="pv-pane pv-contact" data-pane="contact">
+          <div class="pv-text">
+            <p class="pv-email">klopemserok@gmail.com</p>
+            <p>Tell me briefly what you're looking for. Email me or fill in the form.</p>
+          </div>
+          <a class="btn btn-primary" href="contact.html" tabindex="-1"><span>Request a quote</span></a>
+        </div>
       </div>
     </div>
   </header>
@@ -61,291 +105,287 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
-        <div>
-          <p class="eyebrow" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Klopem · Eindhoven and North Brabant</p>
-          <h1 class="hero-title" id="hero-title"><span class="visually-hidden">Not the fastest. The most careful.</span><span class="split" aria-hidden="true"><span class="w"><span>Not</span></span> <span class="w"><span>the</span></span> <span class="w"><span>fastest.</span></span> <span class="w"><span>The</span></span> <span class="w"><span>most</span></span> <span class="w accent"><span>careful.</span></span></span></h1>
-          <p class="hero-intro" data-reveal>I'm <strong>Mohamad Nour Hammadeh</strong>, a project manager from North Brabant in the Netherlands. Under the name Klopem, I build secure, affordable websites and keep projects organised, from first idea to launch.</p>
-          <div class="btn-row" data-reveal>
-            <a class="btn btn-primary" href="contact.html"><span>Request a quote</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-            <a class="btn btn-secondary" href="services.html">See my services</a>
+        <div class="hero-text">
+          <h1 class="hero-title" id="hero-title"><span class="visually-hidden">Not the fastest. The most careful.</span><span class="lines" aria-hidden="true"><span class="line"><span>Not the fastest.</span></span><span class="line"><span>The most careful.</span></span></span></h1>
+          <p class="hero-intro">I'm a developer and project manager from North Brabant in the Netherlands. Under the name Klopem, I build secure, affordable websites and keep projects organised, from first idea to launch.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="contact.html"><span>Request a quote</span></a>
+            <a class="btn btn-secondary" href="#services"><span>See my services</span></a>
           </div>
-          <p class="hero-note" data-reveal><svg class="icon-arrow" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="m16 24.5 5.5 5.5L32 19"/></svg>I reply as fast as I can, always within a day.</p>
         </div>
-        <div class="hero-bento" data-reveal-group>
-          <div class="bento-av" data-parallax="-0.035">
-            <section class="board board-compact" data-availability data-state="open" aria-labelledby="availability-title">
-              <!-- The numbers here are filled in from assets/js/availability.js -->
-              <div class="board-head">
-                <h2 class="board-title" id="availability-title">Availability</h2>
-                <span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span data-av-label>Available</span></span>
-              </div>
-              <p class="board-count">
-                <span class="board-number"><span data-av-active>0</span><span class="of" aria-hidden="true">/</span><span class="visually-hidden"> of </span><span class="of" data-av-max>10</span></span>
-                <span class="board-unit">clients right now</span>
-              </p>
-              <ol class="slots" data-av-slots aria-hidden="true">
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-                <li class="slot"></li>
-              </ol>
-              <p class="board-status" data-av-status>There's room for your project. New work can start right away.</p>
-            </section>
-          </div>
-          <div class="bento-item bento-art spot" data-parallax="0.03">
-            <svg class="art-lines" viewBox="0 0 400 240" width="400" height="240" aria-hidden="true" focusable="false"><defs><linearGradient id="art-hero" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5f5f7" stop-opacity="0.35"/><stop offset="0.5" stop-color="#c8102e"/><stop offset="1" stop-color="#ff5a6e"/></linearGradient></defs><g fill="none" stroke="url(#art-hero)" stroke-width="1"><ellipse cx="10.0" cy="120" rx="4.0" ry="5.0"/><ellipse cx="18.8" cy="120" rx="8.8" ry="30.5"/><ellipse cx="27.7" cy="120" rx="12.6" ry="50.2"/><ellipse cx="36.5" cy="120" rx="15.8" ry="67.1"/><ellipse cx="45.3" cy="120" rx="18.6" ry="81.5"/><ellipse cx="54.2" cy="120" rx="20.8" ry="93.1"/><ellipse cx="63.0" cy="120" rx="22.4" ry="101.8"/><ellipse cx="71.9" cy="120" rx="23.5" ry="107.4"/><ellipse cx="80.7" cy="120" rx="24.0" ry="109.9"/><ellipse cx="89.5" cy="120" rx="23.8" ry="109.1"/><ellipse cx="98.4" cy="120" rx="23.1" ry="105.2"/><ellipse cx="107.2" cy="120" rx="21.7" ry="98.1"/><ellipse cx="116.0" cy="120" rx="19.8" ry="88.1"/><ellipse cx="124.9" cy="120" rx="17.4" ry="75.2"/><ellipse cx="133.7" cy="120" rx="14.4" ry="59.6"/><ellipse cx="142.6" cy="120" rx="10.9" ry="41.5"/><ellipse cx="151.4" cy="120" rx="6.9" ry="20.1"/><ellipse cx="160.2" cy="120" rx="6.5" ry="18.2"/><ellipse cx="169.1" cy="120" rx="10.7" ry="39.9"/><ellipse cx="177.9" cy="120" rx="14.2" ry="58.3"/><ellipse cx="186.7" cy="120" rx="17.2" ry="74.1"/><ellipse cx="195.6" cy="120" rx="19.7" ry="87.2"/><ellipse cx="204.4" cy="120" rx="21.6" ry="97.5"/><ellipse cx="213.3" cy="120" rx="23.0" ry="104.8"/><ellipse cx="222.1" cy="120" rx="23.8" ry="109.0"/><ellipse cx="230.9" cy="120" rx="24.0" ry="109.9"/><ellipse cx="239.8" cy="120" rx="23.6" ry="107.7"/><ellipse cx="248.6" cy="120" rx="22.5" ry="102.3"/><ellipse cx="257.4" cy="120" rx="20.9" ry="93.9"/><ellipse cx="266.3" cy="120" rx="18.8" ry="82.5"/><ellipse cx="275.1" cy="120" rx="16.1" ry="68.3"/><ellipse cx="284.0" cy="120" rx="12.9" ry="51.6"/><ellipse cx="292.8" cy="120" rx="9.2" ry="32.1"/><ellipse cx="301.6" cy="120" rx="4.6" ry="7.9"/><ellipse cx="310.5" cy="120" rx="8.5" ry="28.8"/><ellipse cx="319.3" cy="120" rx="12.3" ry="48.8"/><ellipse cx="328.1" cy="120" rx="15.6" ry="65.9"/><ellipse cx="337.0" cy="120" rx="18.4" ry="80.5"/><ellipse cx="345.8" cy="120" rx="20.6" ry="92.3"/><ellipse cx="354.7" cy="120" rx="22.3" ry="101.2"/><ellipse cx="363.5" cy="120" rx="23.4" ry="107.1"/><ellipse cx="372.3" cy="120" rx="24.0" ry="109.8"/><ellipse cx="381.2" cy="120" rx="23.9" ry="109.3"/><ellipse cx="390.0" cy="120" rx="23.2" ry="105.6"/></g></svg>
-            <p>Carefully built<br>in North Brabant</p>
-          </div>
-          <div class="bento-item bento-stat spot" data-parallax="0.06">
-            <p class="stat-num">€<span data-count="250">250</span></p>
-            <p>from, for a one-page website</p>
+        <div class="hero-card" data-tilt>
+          <div class="name-card" role="group" aria-label="Business card of Mohamad Nour Hammadeh">
+            <div class="card-top">
+              <span class="card-mark" aria-hidden="true">MNH</span>
+              <span class="card-brand">Klopem</span>
+            </div>
+            <div class="card-body">
+              <p class="card-name">Mohamad Nour Hammadeh</p>
+              <p class="card-role">Developer and project manager</p>
+            </div>
+            <div class="card-foot">
+              <span>North Brabant</span>
+              <span>klopemserok@gmail.com</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
+    <div class="drift" aria-hidden="true">
+      <div class="drift-track">
         <ul><li>Websites</li><li>Code and software</li><li>Project management</li><li>Research and documents</li><li>Posters and flyers</li><li>Maintenance and security</li></ul>
         <ul><li>Websites</li><li>Code and software</li><li>Project management</li><li>Research and documents</li><li>Posters and flyers</li><li>Maintenance and security</li></ul>
       </div>
     </div>
 
-    <section class="section showcase" aria-labelledby="services-title" data-showcase>
-      <div class="container showcase-grid">
-        <div class="showcase-sticky">
-          <p class="eyebrow" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>Services</p>
-          <h2 id="services-title" data-split><span class="visually-hidden">What I can help with</span><span class="split" aria-hidden="true"><span class="w"><span>What</span></span> <span class="w"><span>I</span></span> <span class="w"><span>can</span></span> <span class="w"><span>help</span></span> <span class="w"><span>with</span></span></span></h2>
-          <p class="lead" data-reveal>Six kinds of work, one approach: honest, careful and free of jargon.</p>
-          <div class="showcase-index" data-reveal>
-            <div class="showcase-progress" aria-hidden="true"><span></span></div>
-            <ol class="showcase-nav" aria-label="Overview of the services">
-                <li><a href="#svc-websites"><span class="num">01</span><span>Websites</span></a></li>
-                <li><a href="#svc-software"><span class="num">02</span><span>Code and software</span></a></li>
-                <li><a href="#svc-project-management"><span class="num">03</span><span>Project management</span></a></li>
-                <li><a href="#svc-research"><span class="num">04</span><span>Research and documents</span></a></li>
-                <li><a href="#svc-print-design"><span class="num">05</span><span>Posters and flyers</span></a></li>
-                <li><a href="#svc-maintenance"><span class="num">06</span><span>Maintenance and security</span></a></li>
-            </ol>
-          </div>
-          <p data-reveal><a class="link-arrow" href="services.html">All services and prices<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+    <section class="section" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="services-title">What I can help with</h2>
+          <p class="lead">Six kinds of work, one approach: honest, careful and free of jargon.</p>
         </div>
-        <div>
-          <ol class="showcase-cards">
-          <li class="showcase-card spot" id="svc-websites" data-showcase-card>
-            <div class="card-top">
-              <span class="card-num">01</span>
-              <svg class="card-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="5"/><path d="M5 17h38"/><path d="M10 13h.01M14 13h.01M18 13h.01"/><path d="M12 25h14M12 31h22"/></svg>
-            </div>
-            <h3>Websites</h3>
-            <p>A website that looks polished, loads fast and works well on every phone, tablet and computer. Built with security and maintenance in mind, so it keeps serving you for years.</p>
-            <ul class="card-chips"><li>Landing pages for a product, service or campaign</li><li>Websites for small businesses and start-ups</li><li>Small online shops</li></ul>
-            <div class="card-foot">
-              <p class="card-price">From <strong>€250</strong> for a one-page site</p>
-              <a class="link-arrow" href="services.html#websites">More information<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-          </li>
-          <li class="showcase-card spot" id="svc-software" data-showcase-card>
-            <div class="card-top">
-              <span class="card-num">02</span>
-              <svg class="card-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 15 8 24l9 9M31 15l9 9-9 9M27 11l-6 26"/></svg>
-            </div>
-            <h3>Code and software</h3>
-            <p>Do you repeat the same steps on your computer every week? Or need a small program that does exactly what you need? I'll write it for you.</p>
-            <ul class="card-chips"><li>Scripts that take over repetitive work, for example in Python</li><li>Connections between systems (APIs)</li><li>Small web apps and tools</li></ul>
-            <div class="card-foot">
-              <p class="card-price">From <strong>€50</strong> per job</p>
-              <a class="link-arrow" href="services.html#software">More information<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-          </li>
-          <li class="showcase-card spot" id="svc-project-management" data-showcase-card>
-            <div class="card-top">
-              <span class="card-num">03</span>
-              <svg class="card-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="10" height="32" rx="3"/><rect x="19" y="8" width="10" height="21" rx="3"/><rect x="32" y="8" width="10" height="26" rx="3"/></svg>
-            </div>
-            <h3>Project management</h3>
-            <p>A project with lots of loose ends? I'll put everything in order: what needs to happen, who does it and when. You keep the overview and the project stays on track.</p>
-            <ul class="card-chips"><li>Planning and roadmaps</li><li>Working with Agile and Scrum</li><li>Dividing tasks and keeping an eye on deadlines</li></ul>
-            <div class="card-foot">
-              <p class="card-price">From <strong>€20</strong> per hour</p>
-              <a class="link-arrow" href="services.html#project-management">More information<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-          </li>
-          <li class="showcase-card spot" id="svc-research" data-showcase-card>
-            <div class="card-top">
-              <span class="card-num">04</span>
-              <svg class="card-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M27 6H13a3 3 0 0 0-3 3v30a3 3 0 0 0 3 3h10"/><path d="M27 6l9 9v7"/><path d="M27 6v9h9"/><path d="M16 18h7M16 24h11"/><circle cx="32" cy="33" r="6"/><path d="m36.5 37.5 5 5"/></svg>
-            </div>
-            <h3>Research and documents</h3>
-            <p>I like to get to the bottom of things. You get a well-supported document that's clearly written and easy to read.</p>
-            <ul class="card-chips"><li>Research reports on a market, topic or idea</li><li>Summaries and advisory documents</li><li>Guides and explanations in plain language</li></ul>
-            <div class="card-foot">
-              <p class="card-price">From <strong>€60</strong> per document</p>
-              <a class="link-arrow" href="services.html#research">More information<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-          </li>
-          <li class="showcase-card spot" id="svc-print-design" data-showcase-card>
-            <div class="card-top">
-              <span class="card-num">05</span>
-              <svg class="card-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="5" width="28" height="38" rx="3"/><circle cx="19" cy="15.5" r="3.5"/><path d="m10 34 9-9 7 7 4-4 8 8"/></svg>
-            </div>
-            <h3>Posters and flyers</h3>
-            <p>No expensive agency prices, just a design that does its job: clear, tidy and easy to read. Ready to print or share online.</p>
-            <ul class="card-chips"><li>Posters</li><li>Flyers</li><li>Other small print work, such as leaflets and cards</li></ul>
-            <div class="card-foot">
-              <p class="card-price">From <strong>€40</strong> per design</p>
-              <a class="link-arrow" href="services.html#print-design">More information<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-          </li>
-          <li class="showcase-card spot" id="svc-maintenance" data-showcase-card>
-            <div class="card-top">
-              <span class="card-num">06</span>
-              <svg class="card-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 9 11v11c0 9.5 6.3 17.3 15 20 8.7-2.7 15-10.5 15-20V11L24 5Z"/><path d="m17.5 24 4.5 4.5 8.5-9"/></svg>
-            </div>
-            <h3>Maintenance and security</h3>
-            <p>A website is never completely finished. I keep it safe, up to date and online, with a plan that suits you.</p>
-            <ul class="card-chips"><li>Basic €10</li><li>Standard €25</li><li>Complete €60</li></ul>
-            <div class="card-foot">
-              <p class="card-price">From <strong>€10</strong> per month</p>
-              <a class="link-arrow" href="services.html#maintenance">More information<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-          </li>
+        <div class="svc" data-tabs>
+          <ol class="svc-list" aria-label="Services">
+            <li><a class="svc-tab" href="#svc-websites" data-tab><span class="svc-num">01</span><span class="svc-name">Websites</span></a></li>
+            <li><a class="svc-tab" href="#svc-software" data-tab><span class="svc-num">02</span><span class="svc-name">Code and software</span></a></li>
+            <li><a class="svc-tab" href="#svc-project-management" data-tab><span class="svc-num">03</span><span class="svc-name">Project management</span></a></li>
+            <li><a class="svc-tab" href="#svc-research" data-tab><span class="svc-num">04</span><span class="svc-name">Research and documents</span></a></li>
+            <li><a class="svc-tab" href="#svc-print-design" data-tab><span class="svc-num">05</span><span class="svc-name">Posters and flyers</span></a></li>
+            <li><a class="svc-tab" href="#svc-maintenance" data-tab><span class="svc-num">06</span><span class="svc-name">Maintenance and security</span></a></li>
           </ol>
-          <p class="showcase-other" data-reveal>Is your job not on the list? <a class="text-link" href="contact.html">Just ask</a>. If it's not something I do well, I'll tell you honestly.</p>
+          <div class="svc-panels">
+            <section class="svc-panel" id="svc-websites" aria-labelledby="svc-websites-title" data-panel>
+              <p class="svc-panel-num" aria-hidden="true">01</p>
+              <h3 id="svc-websites-title">Websites</h3>
+              <p>A website that looks polished, loads fast and works well on every phone, tablet and computer. Built with security and maintenance in mind, so it keeps serving you for years.</p>
+              <ul class="svc-items">
+                <li>Landing pages for a product, service or campaign</li>
+                <li>Websites for small businesses and start-ups</li>
+                <li>Small online shops</li>
+                <li>Redesigning an existing website</li>
+                <li>Security and maintenance: HTTPS, updates and backups</li>
+              </ul>
+              <p class="svc-price">From <strong>€250</strong> for a one-page site</p>
+              <div class="svc-actions">
+                <a class="btn btn-primary" href="contact.html?service=website"><span>Request a quote</span></a>
+                <a class="text-link" href="services.html#websites">All about this service</a>
+              </div>
+            </section>
+            <section class="svc-panel" id="svc-software" aria-labelledby="svc-software-title" data-panel>
+              <p class="svc-panel-num" aria-hidden="true">02</p>
+              <h3 id="svc-software-title">Code and software</h3>
+              <p>Do you repeat the same steps on your computer every week? Or need a small program that does exactly what you need? I'll write it for you.</p>
+              <ul class="svc-items">
+                <li>Scripts that take over repetitive work, for example in Python</li>
+                <li>Connections between systems (APIs)</li>
+                <li>Small web apps and tools</li>
+                <li>Automating recurring tasks</li>
+              </ul>
+              <p class="svc-price">From <strong>€50</strong> per job</p>
+              <div class="svc-actions">
+                <a class="btn btn-primary" href="contact.html?service=software"><span>Request a quote</span></a>
+                <a class="text-link" href="services.html#software">All about this service</a>
+              </div>
+            </section>
+            <section class="svc-panel" id="svc-project-management" aria-labelledby="svc-project-management-title" data-panel>
+              <p class="svc-panel-num" aria-hidden="true">03</p>
+              <h3 id="svc-project-management-title">Project management</h3>
+              <p>A project with lots of loose ends? I'll put everything in order: what needs to happen, who does it and when. You keep the overview and the project stays on track.</p>
+              <ul class="svc-items">
+                <li>Planning and roadmaps</li>
+                <li>Working with Agile and Scrum</li>
+                <li>Dividing tasks and keeping an eye on deadlines</li>
+                <li>Keeping everyone involved on the same page</li>
+              </ul>
+              <p class="svc-price">From <strong>€20</strong> per hour</p>
+              <div class="svc-actions">
+                <a class="btn btn-primary" href="contact.html?service=project-management"><span>Request a quote</span></a>
+                <a class="text-link" href="services.html#project-management">All about this service</a>
+              </div>
+            </section>
+            <section class="svc-panel" id="svc-research" aria-labelledby="svc-research-title" data-panel>
+              <p class="svc-panel-num" aria-hidden="true">04</p>
+              <h3 id="svc-research-title">Research and documents</h3>
+              <p>I like to get to the bottom of things. You get a well-supported document that's clearly written and easy to read.</p>
+              <ul class="svc-items">
+                <li>Research reports on a market, topic or idea</li>
+                <li>Summaries and advisory documents</li>
+                <li>Guides and explanations in plain language</li>
+              </ul>
+              <p class="svc-price">From <strong>€60</strong> per document</p>
+              <div class="svc-actions">
+                <a class="btn btn-primary" href="contact.html?service=research"><span>Request a quote</span></a>
+                <a class="text-link" href="services.html#research">All about this service</a>
+              </div>
+            </section>
+            <section class="svc-panel" id="svc-print-design" aria-labelledby="svc-print-design-title" data-panel>
+              <p class="svc-panel-num" aria-hidden="true">05</p>
+              <h3 id="svc-print-design-title">Posters and flyers</h3>
+              <p>No expensive agency prices, just a design that does its job: clear, tidy and easy to read. Ready to print or share online.</p>
+              <ul class="svc-items">
+                <li>Posters</li>
+                <li>Flyers</li>
+                <li>Other small print work, such as leaflets and cards</li>
+              </ul>
+              <p class="svc-price">From <strong>€40</strong> per design</p>
+              <div class="svc-actions">
+                <a class="btn btn-primary" href="contact.html?service=print-design"><span>Request a quote</span></a>
+                <a class="text-link" href="services.html#print-design">All about this service</a>
+              </div>
+            </section>
+            <section class="svc-panel" id="svc-maintenance" aria-labelledby="svc-maintenance-title" data-panel>
+              <p class="svc-panel-num" aria-hidden="true">06</p>
+              <h3 id="svc-maintenance-title">Maintenance and security</h3>
+              <p>A website is never completely finished. I keep it safe, up to date and online, with a plan that suits you.</p>
+              <ul class="svc-plans">
+                <li><span>Basic</span><span>€10 per month</span></li>
+                <li><span>Standard</span><span>€25 per month</span></li>
+                <li><span>Complete</span><span>€60 per month</span></li>
+              </ul>
+              <div class="svc-actions">
+                <a class="btn btn-primary" href="contact.html?service=maintenance"><span>Request a quote</span></a>
+                <a class="text-link" href="services.html#maintenance">See the plans</a>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p class="svc-other">Is your job not on the list? <a class="text-link" href="contact.html">Just ask</a>. If it's not something I do well, I'll tell you honestly.</p>
+      </div>
+    </section>
+
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container about-grid">
+        <div class="about-intro">
+          <h2 id="about-title">About me</h2>
+          <p class="lead">Hi, I'm Mohamad Nour Hammadeh. Under the name Klopem, I help businesses with websites, code, planning, research and print design.</p>
+        </div>
+        <div class="about-body">
+          <!-- EDIT: rather not share something? Change the text or remove a block in tools/build.py (ABOUT). -->
+          <div class="about-block">
+            <h3>A beginner, and honest about it</h3>
+            <p>I've only just started as a freelancer. I don't have a long list of clients yet, but I do have plenty of motivation. I love building things and keeping myself busy. And I'm a perfectionist: I'm only happy when everything is right.</p>
+            <p>That means I'm not the fastest. What you do get is someone who pays extra attention, checks everything twice and tells you honestly what is and isn't possible.</p>
+          </div>
+          <div class="pay-note">
+            <h3>Low price, full effort</h3>
+            <p>As a developer who's just starting out, I keep my prices low on purpose. That doesn't mean I try any less: you always get my full effort. And for a project, you only pay on delivery, once everything works the way we agreed.</p>
+          </div>
+          <div class="about-block">
+            <h3>My story</h3>
+            <p>Dutch isn't my first language. When I came to the Netherlands, I first learned the language and then started the regular school curriculum. Right now I'm finishing secondary school and building Klopem alongside it.</p>
+            <p>Because of that, I know what it's like to start over somewhere completely new, and how much it matters when someone explains things clearly. That's what I try to do for my clients too.</p>
+          </div>
+          <div class="about-block">
+            <h3>Who I work for</h3>
+            <p>I mainly work for start-ups and small business owners in Eindhoven and the rest of North Brabant. If you've been around a while and simply want a reliable, affordable website without the technical hassle, you're in the right place.</p>
+          </div>
+          <div class="about-block">
+            <h3>Outside of work</h3>
+            <p>I like going to the gym, learning languages and reading up on history. I also love art and music, and I enjoy playing video games.</p>
+          </div>
+          <div class="about-skills">
+            <h3>What I work with</h3>
+            <ul class="skills">
+              <li><strong>HTML and CSS</strong> <span>structure and styling</span></li>
+              <li><strong>JavaScript</strong> <span>interaction</span></li>
+              <li><strong>Python</strong> <span>automation</span></li>
+              <li><strong>Git and GitHub</strong> <span>version control</span></li>
+              <li><strong>Responsive web design</strong> <span>from phone to computer</span></li>
+              <li><strong>Web security</strong> <span>HTTPS, spam and privacy</span></li>
+              <li><strong>Project planning</strong> <span>Agile and Scrum</span></li>
+              <li><strong>Research and reporting</strong> <span>clearly written</span></li>
+              <li><strong>Print design</strong> <span>posters and flyers</span></li>
+            </ul>
+          </div>
+          <p class="about-close">Would you like to get to know me personally before we work together? I completely understand. <a class="text-link" href="contact.html">Send me a message</a> and we'll get acquainted.</p>
         </div>
       </div>
     </section>
 
-    <section class="section flush-top" aria-labelledby="stats-title">
+    <section class="section" id="languages" aria-labelledby="langs-title">
       <div class="container">
-        <div class="stats">
-          <h2 id="stats-title" data-split><span class="visually-hidden">Honest numbers</span><span class="split" aria-hidden="true"><span class="w"><span>Honest</span></span> <span class="w"><span>numbers</span></span></span></h2>
-          <ul class="stats-list" data-reveal-group>
-          <li>
-            <p class="stat-num"><span data-count="24">24</span> <small>hrs</small></p>
-            <p class="stat-label">at most, until you have an answer to your message</p>
-          </li>
-          <li>
-            <p class="stat-num"><span data-count="10" data-av-max-count>10</span></p>
-            <p class="stat-label">clients at a time, so everyone gets attention</p>
-          </li>
-          <li>
-            <p class="stat-num"><span data-count="5">5</span></p>
-            <p class="stat-label">languages you can talk to me in</p>
-          </li>
-          </ul>
+        <div class="section-intro">
+          <h2 id="langs-title">In your language</h2>
+          <p class="lead">Explanations in the language you're most comfortable with, so nothing gets lost in translation.</p>
         </div>
-      </div>
-    </section>
-
-    <section class="section flush-top" aria-labelledby="langs-title">
-      <div class="container">
-        <div class="split-head">
-          <h2 id="langs-title" data-split><span class="visually-hidden">In your language</span><span class="split" aria-hidden="true"><span class="w"><span>In</span></span> <span class="w"><span>your</span></span> <span class="w"><span>language</span></span></span></h2>
-          <p class="lead" data-reveal>Explanations in the language you're most comfortable with, so nothing gets lost in translation.</p>
-        </div>
-        <ul class="tiles" data-reveal-group>
-          <li class="tile spot">
-            <span class="tile-icon tile-red" aria-hidden="true">NL</span>
-            <span class="tile-name">Dutch</span>
-            <span class="tile-value"><span lang="nl">Nederlands</span></span>
+        <ul class="langs">
+          <li>
+            <a class="lang-card" href="contact.html?language=nl#form">
+              <img class="flag" src="../assets/img/flags/nl.svg" width="44" height="33" alt="" loading="lazy">
+              <span class="lang-code" aria-hidden="true">NL</span>
+              <span class="lang-name">Dutch</span>
+              <span class="lang-native"><span lang="nl">Nederlands</span></span>
+              <span class="visually-hidden">: Send a message in Dutch</span>
+            </a>
           </li>
-          <li class="tile spot">
-            <span class="tile-icon tile-white" aria-hidden="true">EN</span>
-            <span class="tile-name">English</span>
-            <span class="tile-value">Language of this site</span>
+          <li>
+            <a class="lang-card" href="contact.html?language=en#form">
+              <img class="flag" src="../assets/img/flags/en.svg" width="44" height="33" alt="" loading="lazy">
+              <span class="lang-code" aria-hidden="true">EN</span>
+              <span class="lang-name">English</span>
+              <span class="lang-native">Language of this site</span>
+              <span class="visually-hidden">: Send a message in English</span>
+            </a>
           </li>
-          <li class="tile spot">
-            <span class="tile-icon tile-black" aria-hidden="true">KU</span>
-            <span class="tile-name">Kurdish</span>
-            <span class="tile-value"><span lang="ku">Kurdî (Kurmancî)</span></span>
+          <li>
+            <a class="lang-card" href="contact.html?language=ku#form">
+              <img class="flag" src="../assets/img/flags/ku.svg" width="44" height="33" alt="" loading="lazy">
+              <span class="lang-code" aria-hidden="true">KU</span>
+              <span class="lang-name">Kurdish</span>
+              <span class="lang-native"><span lang="ku">Kurdî (Kurmancî)</span></span>
+              <span class="visually-hidden">: Send a message in Kurdish</span>
+            </a>
           </li>
-          <li class="tile spot">
-            <span class="tile-icon tile-red" aria-hidden="true">TR</span>
-            <span class="tile-name">Turkish</span>
-            <span class="tile-value"><span lang="tr">Türkçe</span></span>
+          <li>
+            <a class="lang-card" href="contact.html?language=tr#form">
+              <img class="flag" src="../assets/img/flags/tr.svg" width="44" height="33" alt="" loading="lazy">
+              <span class="lang-code" aria-hidden="true">TR</span>
+              <span class="lang-name">Turkish</span>
+              <span class="lang-native"><span lang="tr">Türkçe</span></span>
+              <span class="visually-hidden">: Send a message in Turkish</span>
+            </a>
           </li>
-          <li class="tile spot">
-            <span class="tile-icon tile-white" aria-hidden="true">AR</span>
-            <span class="tile-name">Arabic</span>
-            <span class="tile-value"><span lang="ar" dir="rtl">العربية</span></span>
+          <li>
+            <a class="lang-card" href="contact.html?language=ar#form">
+              <img class="flag" src="../assets/img/flags/ar.svg" width="44" height="33" alt="" loading="lazy">
+              <span class="lang-code" aria-hidden="true">AR</span>
+              <span class="lang-name">Arabic</span>
+              <span class="lang-native"><span lang="ar" dir="rtl">العربية</span></span>
+              <span class="visually-hidden">: Send a message in Arabic</span>
+            </a>
           </li>
         </ul>
-        <p class="tiles-note" data-reveal>Arabic: speaking and reading, not writing.</p>
+        <p class="langs-hint">Choose a language to send me a message in it.</p>
       </div>
     </section>
 
-    <section class="section flush-top" aria-labelledby="why-title">
+    <section class="section" id="process" aria-labelledby="process-title">
       <div class="container">
-        <div class="split-head">
-          <h2 id="why-title" data-split><span class="visually-hidden">Why Klopem</span><span class="split" aria-hidden="true"><span class="w"><span>Why</span></span> <span class="w"><span>Klopem</span></span></span></h2>
-          <p class="lead" data-reveal>Honest, careful and free of jargon. Here's what you get when you work with me.</p>
+        <div class="section-intro">
+          <h2 id="process-title">How we'll work together</h2>
+          <p class="lead">Five clear steps. You always know where things stand.</p>
         </div>
-        <ul class="bento" data-reveal-group>
-          <li class="bento-card bento-wide spot">
-            <svg class="art-lines" viewBox="0 0 400 240" width="400" height="240" aria-hidden="true" focusable="false"><defs><linearGradient id="art-why" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5f5f7" stop-opacity="0.35"/><stop offset="0.5" stop-color="#c8102e"/><stop offset="1" stop-color="#ff5a6e"/></linearGradient></defs><g fill="none" stroke="url(#art-why)" stroke-width="1"><ellipse cx="10.0" cy="120" rx="4.0" ry="5.0"/><ellipse cx="18.8" cy="120" rx="8.8" ry="30.5"/><ellipse cx="27.7" cy="120" rx="12.6" ry="50.2"/><ellipse cx="36.5" cy="120" rx="15.8" ry="67.1"/><ellipse cx="45.3" cy="120" rx="18.6" ry="81.5"/><ellipse cx="54.2" cy="120" rx="20.8" ry="93.1"/><ellipse cx="63.0" cy="120" rx="22.4" ry="101.8"/><ellipse cx="71.9" cy="120" rx="23.5" ry="107.4"/><ellipse cx="80.7" cy="120" rx="24.0" ry="109.9"/><ellipse cx="89.5" cy="120" rx="23.8" ry="109.1"/><ellipse cx="98.4" cy="120" rx="23.1" ry="105.2"/><ellipse cx="107.2" cy="120" rx="21.7" ry="98.1"/><ellipse cx="116.0" cy="120" rx="19.8" ry="88.1"/><ellipse cx="124.9" cy="120" rx="17.4" ry="75.2"/><ellipse cx="133.7" cy="120" rx="14.4" ry="59.6"/><ellipse cx="142.6" cy="120" rx="10.9" ry="41.5"/><ellipse cx="151.4" cy="120" rx="6.9" ry="20.1"/><ellipse cx="160.2" cy="120" rx="6.5" ry="18.2"/><ellipse cx="169.1" cy="120" rx="10.7" ry="39.9"/><ellipse cx="177.9" cy="120" rx="14.2" ry="58.3"/><ellipse cx="186.7" cy="120" rx="17.2" ry="74.1"/><ellipse cx="195.6" cy="120" rx="19.7" ry="87.2"/><ellipse cx="204.4" cy="120" rx="21.6" ry="97.5"/><ellipse cx="213.3" cy="120" rx="23.0" ry="104.8"/><ellipse cx="222.1" cy="120" rx="23.8" ry="109.0"/><ellipse cx="230.9" cy="120" rx="24.0" ry="109.9"/><ellipse cx="239.8" cy="120" rx="23.6" ry="107.7"/><ellipse cx="248.6" cy="120" rx="22.5" ry="102.3"/><ellipse cx="257.4" cy="120" rx="20.9" ry="93.9"/><ellipse cx="266.3" cy="120" rx="18.8" ry="82.5"/><ellipse cx="275.1" cy="120" rx="16.1" ry="68.3"/><ellipse cx="284.0" cy="120" rx="12.9" ry="51.6"/><ellipse cx="292.8" cy="120" rx="9.2" ry="32.1"/><ellipse cx="301.6" cy="120" rx="4.6" ry="7.9"/><ellipse cx="310.5" cy="120" rx="8.5" ry="28.8"/><ellipse cx="319.3" cy="120" rx="12.3" ry="48.8"/><ellipse cx="328.1" cy="120" rx="15.6" ry="65.9"/><ellipse cx="337.0" cy="120" rx="18.4" ry="80.5"/><ellipse cx="345.8" cy="120" rx="20.6" ry="92.3"/><ellipse cx="354.7" cy="120" rx="22.3" ry="101.2"/><ellipse cx="363.5" cy="120" rx="23.4" ry="107.1"/><ellipse cx="372.3" cy="120" rx="24.0" ry="109.8"/><ellipse cx="381.2" cy="120" rx="23.9" ry="109.3"/><ellipse cx="390.0" cy="120" rx="23.2" ry="105.6"/></g></svg>
-            <div>
-              <h3>I'm just starting out. That's why your project gets my full attention.</h3>
-              <p>I'm a perfectionist. I check everything twice, even when that takes a little longer. You get a fair price and a result that's right.</p>
-            </div>
-          </li>
-          <li class="bento-card spot">
-            <svg class="icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M24 29v5"/></svg>
-            <h3>Secure from the start</h3>
-            <p>A secure connection (HTTPS), as little personal data as possible and protection against spam. Security isn't an extra.</p>
-          </li>
-          <li class="bento-card spot">
-            <svg class="icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H19l-7 6v-6H8a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/><path d="M12 17h16M12 22h10"/><path d="M40 17h0a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-2v5l-6-5h-6"/></svg>
-            <h3>No jargon</h3>
-            <p>You don't need to know anything about technology. I explain everything in plain language and take time for your questions.</p>
-          </li>
-          <li class="bento-card bento-num spot">
-            <p class="stat-num" aria-hidden="true"><span data-count="2">2</span>×</p>
-            <h3>Everything checked twice</h3>
-            <p>I test every page, every text and every form at least twice before it goes live.</p>
-          </li>
-          <li class="bento-card spot">
-            <svg class="icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="16" r="5"/><circle cx="33" cy="16" r="5"/><path d="M7 38c0-6 4.5-10 10-10s10 4 10 10"/><path d="M27.5 29.5A10 10 0 0 1 33 28c5.5 0 9 4 9 10"/></svg>
-            <h3>A limited number of clients</h3>
-            <p>I'm also a student, so I only take on a limited number of clients at a time. You can see how much room there is at the top of this page.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section flush-top" aria-labelledby="process-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="process-title" data-split><span class="visually-hidden">How we'll work together</span><span class="split" aria-hidden="true"><span class="w"><span>How</span></span> <span class="w"><span>we'll</span></span> <span class="w"><span>work</span></span> <span class="w"><span>together</span></span></span></h2>
-          <p class="lead" data-reveal>Five clear steps. You always know where things stand.</p>
-        </div>
-        <div class="process" data-process>
-          <div class="process-line" aria-hidden="true"><span></span></div>
-          <ol class="steps" data-reveal-group>
-            <li>
-              <h3>Get acquainted</h3>
+        <div class="stepper" data-stepper>
+          <ol class="steps">
+            <li class="step" data-step>
+              <h3 class="step-head"><span class="step-num"><span class="visually-hidden">Step </span>1</span> <span class="step-title">Get acquainted</span></h3>
               <p>We talk about what you need, your budget and when it needs to be ready.</p>
             </li>
-            <li>
-              <h3>Plan</h3>
+            <li class="step" data-step>
+              <h3 class="step-head"><span class="step-num"><span class="visually-hidden">Step </span>2</span> <span class="step-title">Plan</span></h3>
               <p>You get a quote and a realistic schedule. I only start once you agree.</p>
             </li>
-            <li>
-              <h3>Build</h3>
+            <li class="step" data-step>
+              <h3 class="step-head"><span class="step-num"><span class="visually-hidden">Step </span>3</span> <span class="step-title">Build</span></h3>
               <p>I get to work and show you progress along the way. Your feedback is taken on board.</p>
             </li>
-            <li>
-              <h3>Launch</h3>
+            <li class="step" data-step>
+              <h3 class="step-head"><span class="step-num"><span class="visually-hidden">Step </span>4</span> <span class="step-title">Launch</span></h3>
               <p>Everything is tested thoroughly before it goes live or goes to the printer.</p>
             </li>
-            <li>
-              <h3>Aftercare</h3>
+            <li class="step" data-step>
+              <h3 class="step-head"><span class="step-num"><span class="visually-hidden">Step </span>5</span> <span class="step-title">Aftercare</span></h3>
               <p>After delivery, I stay available for questions, small changes and maintenance.</p>
             </li>
           </ol>
@@ -359,11 +399,11 @@
     <div class="container">
       <div class="footer-top" data-footer-top>
         <div class="footer-cta" data-footer-part="contact">
-          <h2 class="footer-title" data-split data-footer-title><span class="visually-hidden">Let's work together.</span><span class="split" aria-hidden="true"><span class="w"><span>Let's</span></span> <span class="w"><span>work</span></span> <span class="w accent"><span>together.</span></span></span></h2>
-          <p class="footer-text" data-footer-text>Tell me briefly what you're looking for. You'll hear back within a day, in Dutch, English, Kurdish, Turkish or Arabic.</p>
+          <h2 class="footer-title" data-footer-title>Let's work together.</h2>
+          <p class="footer-text" data-footer-text>Tell me briefly what you're looking for. I can reply in Dutch, English, Kurdish, Turkish or Arabic.</p>
           <a class="footer-email" href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a>
           <div class="btn-row">
-            <a class="btn btn-primary" href="contact.html"><span data-footer-button>Request a quote</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <a class="btn btn-primary" href="contact.html"><span data-footer-button>Request a quote</span></a>
             <a class="btn btn-secondary" href="mailto:klopemserok@gmail.com">Send an email</a>
           </div>
         </div>
@@ -405,8 +445,7 @@
           <ul>
               <li><a href="index.html">Home</a></li>
               <li><a href="services.html">Services</a></li>
-              <li><a href="work.html">Work</a></li>
-              <li><a href="about.html">About</a></li>
+              <li><a href="#about">About</a></li>
               <li><a href="contact.html">Contact</a></li>
           </ul>
         </nav>

@@ -33,7 +33,7 @@
       choose: "Kies een optie.",
       email: "Vul een geldig e-mailadres in, bijvoorbeeld naam@voorbeeld.nl.",
       sending: "Bezig met versturen…",
-      success: "Bedankt, je bericht is verstuurd! Ik reageer zo snel mogelijk, altijd binnen een dag.",
+      success: "Bedankt, je bericht is verstuurd! Je hoort binnen een dag van me.",
       error: "Je bericht kon niet worden verstuurd. Controleer je internetverbinding en probeer het opnieuw, of mail me direct: ",
       notConfigured: "Het formulier is nog niet gekoppeld aan een verzendservice. Je kunt je bericht wel via je eigen e-mailprogramma sturen: ",
       openMail: "open een e-mail met je bericht",
@@ -63,7 +63,7 @@
       choose: "Please choose an option.",
       email: "Enter a valid email address, for example name@example.com.",
       sending: "Sending…",
-      success: "Thank you, your message has been sent! I reply as fast as I can, always within a day.",
+      success: "Thank you, your message has been sent! You'll hear from me within a day.",
       error: "Your message could not be sent. Check your internet connection and try again, or email me directly: ",
       notConfigured: "The form isn't connected to a sending service yet. You can still send your message from your own email app: ",
       openMail: "open an email with your message",
@@ -94,39 +94,21 @@
     }
   }
 
-  // Builds a heading whose words slide up one by one (same HTML as tools/build.py).
-  // *Stars* around words make them red.
+  // Footer title from footer-config.js. *Stars* around words give them the accent colour.
   function setSplitText(el, text) {
     if (!el) return;
     el.textContent = "";
-    var plain = document.createElement("span");
-    plain.className = "visually-hidden";
-    plain.textContent = text.replace(/\*/g, "");
-    var wrap = document.createElement("span");
-    wrap.className = "split";
-    wrap.setAttribute("aria-hidden", "true");
-    var accent = false;
-    var count = 0;
-    text.split(/\s+/).forEach(function (word) {
-      if (word.charAt(0) === "*") {
-        accent = true;
-        word = word.slice(1);
+    text.split(/(\*[^*]+\*)/).forEach(function (part) {
+      if (!part) return;
+      if (part.charAt(0) === "*" && part.slice(-1) === "*" && part.length > 2) {
+        var span = document.createElement("span");
+        span.className = "accent";
+        span.textContent = part.slice(1, -1);
+        el.appendChild(span);
+      } else {
+        el.appendChild(document.createTextNode(part));
       }
-      var end = word.slice(-1) === "*";
-      if (end) word = word.slice(0, -1);
-      if (word) {
-        var w = document.createElement("span");
-        w.className = "w" + (accent ? " accent" : "");
-        var inner = document.createElement("span");
-        inner.textContent = word;
-        w.appendChild(inner);
-        if (count++) wrap.appendChild(document.createTextNode(" "));
-        wrap.appendChild(w);
-      }
-      if (end) accent = false;
     });
-    el.appendChild(plain);
-    el.appendChild(wrap);
   }
 
   /* ---------- Sticky header border ---------- */
@@ -161,7 +143,7 @@
     });
     // Close the menu when the screen gets wide enough for the full menu.
     // (Older iPhones/iPads only know addListener, so support both.)
-    var wide = window.matchMedia("(min-width: 861px)");
+    var wide = window.matchMedia("(min-width: 901px)");
     var onWide = function (mq) {
       if (mq.matches) setOpen(false);
     };
@@ -226,31 +208,7 @@
           li.style.setProperty("--i", i);
           slots.appendChild(li);
         }
-        slots.classList.add("is-animating");
       }
-    });
-  }
-
-  /* ---------- Portfolio filter ---------- */
-  var filterBar = document.querySelector("[data-filters]");
-  if (filterBar) {
-    var projects = document.querySelectorAll("[data-category]");
-    var live = document.querySelector("[data-filter-status]");
-    filterBar.addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-filter]");
-      if (!btn) return;
-      var value = btn.getAttribute("data-filter");
-      filterBar.querySelectorAll("[data-filter]").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b === btn));
-      });
-      var count = 0;
-      projects.forEach(function (card) {
-        var cats = card.getAttribute("data-category").split(/\s+/);
-        var show = value === "all" || cats.indexOf(value) !== -1 || cats.indexOf("always") !== -1;
-        card.hidden = !show;
-        if (show && cats.indexOf("always") === -1) count++;
-      });
-      if (live) live.textContent = fill(T.shown, { n: count });
     });
   }
 
@@ -298,6 +256,14 @@
       for (var o = 0; o < serviceSelect.options.length; o++) {
         if (serviceSelect.options[o].value === wanted) serviceSelect.value = wanted;
       }
+    }
+
+    // Coming from a language card on the home page, e.g. contact.html?taal=ku
+    var wantedLang = params.get("taal") || params.get("language");
+    var langSelect = form.querySelector("[name=language]");
+    if (wantedLang && langSelect) {
+      var langOption = langSelect.querySelector('option[data-code="' + wantedLang.replace(/[^a-z]/g, "") + '"]');
+      if (langOption) langSelect.value = langOption.value;
     }
 
     // Coming from a maintenance plan button, e.g. contact.html?dienst=maintenance&pakket=standard
@@ -541,170 +507,261 @@
     }
   }
 
-  /* ---------- Mouse spotlight on cards (computers only) ---------- */
-  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    document.addEventListener(
-      "pointermove",
-      function (e) {
-        var card = e.target && e.target.closest ? e.target.closest(".spot") : null;
-        if (!card) return;
-        var r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", Math.round(e.clientX - r.left) + "px");
-        card.style.setProperty("--my", Math.round(e.clientY - r.top) + "px");
-      },
-      { passive: true }
-    );
-  }
+  /* ---------- Menu previews (computers with a mouse only) ----------
+     Hovering a menu item opens a panel under the bar with a preview of that page.
+     Moving to another item slides the new preview in from the side you moved to. */
+  var previewBox = document.querySelector("[data-nav-preview]");
+  var previewMq = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1000px)") : null;
+  if (previewBox && previewMq) {
+    var headerEl = document.querySelector("[data-header]");
+    var triggers = Array.prototype.slice.call(document.querySelectorAll("[data-preview]"));
+    var order = triggers.map(function (a) {
+      return a.getAttribute("data-preview");
+    });
+    var panes = {};
+    previewBox.querySelectorAll("[data-pane]").forEach(function (pane) {
+      panes[pane.getAttribute("data-pane")] = pane;
+    });
+    var currentKey = null;
+    var openTimer = null;
+    var closeTimer = null;
 
-  /* ---------- Motion ----------
-     The small script in each page's <head> adds "motion" to <html> when
-     animations may run (no "reduce motion" setting, modern browser). If this
-     file doesn't load, that script removes it again after 3 seconds, so no
-     text can stay hidden. */
-  var root = document.documentElement;
-  if (root.classList.contains("motion")) {
-    if (!("IntersectionObserver" in window) || !window.requestAnimationFrame) {
-      root.classList.remove("motion");
-    } else {
-      window.KLOPEM_MOTION = true;
-      setupMotion();
-    }
-  }
-
-  function setupMotion() {
-    // Numbers that count up from 0
-    var countUp = function (el) {
-      var target = parseInt(el.getAttribute("data-count"), 10);
-      if (!(target > 0)) return;
-      var duration = Math.min(1700, 700 + target * 4);
-      var start = null;
-      el.textContent = "0";
-      var step = function (now) {
-        if (start === null) start = now;
-        var p = Math.min((now - start) / duration, 1);
-        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+    var showPane = function (key) {
+      var pane = panes[key];
+      if (!pane || key === currentKey) return;
+      var from = currentKey === null ? 0 : order.indexOf(key) > order.indexOf(currentKey) ? 1 : -1;
+      Object.keys(panes).forEach(function (k) {
+        var p = panes[k];
+        p.style.setProperty("--from", from);
+        p.classList.toggle("is-leaving", k === currentKey);
+        p.classList.toggle("is-active", k === key);
+      });
+      currentKey = key;
+      previewBox.style.setProperty("--pv-h", pane.offsetHeight + "px");
+      previewBox.classList.add("is-open");
     };
 
-    // Slide and fade in when scrolled into view (once)
-    var revealObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          revealObserver.unobserve(entry.target);
-          entry.target.querySelectorAll("[data-count]").forEach(countUp);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0 }
-    );
-    document.querySelectorAll("[data-reveal], [data-reveal-group], [data-split]").forEach(function (el) {
-      revealObserver.observe(el);
+    var closePreview = function () {
+      clearTimeout(openTimer);
+      previewBox.classList.remove("is-open");
+      currentKey = null;
+      Object.keys(panes).forEach(function (k) {
+        panes[k].classList.remove("is-active", "is-leaving");
+      });
+    };
+
+    triggers.forEach(function (a) {
+      a.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse" || !previewMq.matches) return;
+        clearTimeout(closeTimer);
+        clearTimeout(openTimer);
+        var key = a.getAttribute("data-preview");
+        // A short pause before opening, so passing over the bar doesn't flash it open.
+        if (currentKey === null) openTimer = setTimeout(function () { showPane(key); }, 120);
+        else showPane(key);
+      });
+    });
+    // Leaving the bar and the panel closes it; moving between them keeps it open.
+    var area = headerEl || previewBox;
+    area.addEventListener("pointerleave", function () {
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(closePreview, 180);
+    });
+    area.addEventListener("pointerenter", function () {
+      clearTimeout(closeTimer);
+    });
+    // Hovering the brand or language link (no preview) closes it as well.
+    document.querySelectorAll(".brand, .nav-lang a").forEach(function (el) {
+      el.addEventListener("pointerenter", function () {
+        clearTimeout(openTimer);
+        closeTimer = setTimeout(closePreview, 120);
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePreview();
+    });
+    window.addEventListener("scroll", function () {
+      if (currentKey !== null && window.scrollY > 400) closePreview();
+    }, { passive: true });
+  }
+
+  /* ---------- Services on the home page: numbered list with one open panel ----------
+     Without JavaScript the list is a table of contents and every panel shows. */
+  document.querySelectorAll("[data-tabs]").forEach(function (box) {
+    var tabs = Array.prototype.slice.call(box.querySelectorAll("[data-tab]"));
+    var panels = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute("href").slice(1));
+    });
+    if (!tabs.length || panels.indexOf(null) !== -1) return;
+    var list = box.querySelector(".svc-list");
+    var marker = document.createElement("span");
+    marker.className = "svc-marker";
+    marker.setAttribute("aria-hidden", "true");
+    box.appendChild(marker);
+
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-orientation", "vertical");
+    tabs.forEach(function (tab, i) {
+      tab.parentNode.setAttribute("role", "presentation");
+      tab.setAttribute("role", "tab");
+      tab.id = "tab-" + panels[i].id;
+      tab.setAttribute("aria-controls", panels[i].id);
+      panels[i].setAttribute("role", "tabpanel");
+      panels[i].setAttribute("aria-labelledby", tab.id);
+      panels[i].setAttribute("tabindex", "-1");
     });
 
-    // Work that follows the scroll position, only while that part is on screen
-    var tasks = [];
-    var ticking = false;
-    var runTasks = function () {
-      ticking = false;
-      tasks.forEach(function (task) {
-        if (task.on) task.fn();
-      });
+    var moveMarker = function (tab) {
+      var boxRect = box.getBoundingClientRect();
+      var r = tab.getBoundingClientRect();
+      marker.style.setProperty("--my", r.top - boxRect.top + "px");
+      marker.style.setProperty("--mh", r.height + "px");
     };
-    var schedule = function () {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(runTasks);
+
+    var select = function (index, focusTab) {
+      tabs.forEach(function (tab, i) {
+        var on = i === index;
+        tab.setAttribute("aria-selected", String(on));
+        tab.setAttribute("tabindex", on ? "0" : "-1");
+        panels[i].hidden = !on;
+      });
+      moveMarker(tabs[index]);
+      if (focusTab) tabs[index].focus();
+      // On phones the list scrolls sideways: bring the chosen one into view.
+      if (list.scrollWidth > list.clientWidth) {
+        var t = tabs[index].parentNode;
+        var pad = parseFloat(window.getComputedStyle(list).paddingLeft) || 0;
+        list.scrollTo({ left: t.offsetLeft - list.offsetLeft - pad, behavior: "smooth" });
       }
     };
-    var onScreen = function (el, fn) {
-      var task = { fn: fn, on: false };
-      tasks.push(task);
-      new IntersectionObserver(
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function (e) {
+        e.preventDefault();
+        select(i, false);
+      });
+      tab.addEventListener("keydown", function (e) {
+        var next = null;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next !== null) {
+          e.preventDefault();
+          select(next, true);
+        }
+      });
+    });
+
+    box.classList.add("is-tabs");
+    // Arriving with a link to one service (#svc-...) opens that one.
+    var start = Math.max(0, panels.map(function (p) { return "#" + p.id; }).indexOf(window.location.hash));
+    select(start, false);
+    window.addEventListener("hashchange", function () {
+      var i = panels.map(function (p) { return "#" + p.id; }).indexOf(window.location.hash);
+      if (i !== -1) select(i, false);
+    });
+    window.addEventListener("resize", function () {
+      var on = box.querySelector('[aria-selected="true"]');
+      if (on) moveMarker(on);
+    });
+    // Fonts change the size of the list once they load.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        var on = box.querySelector('[aria-selected="true"]');
+        if (on) moveMarker(on);
+      });
+    }
+  });
+
+  /* ---------- Steps: "Zo werken we samen" ----------
+     Click (or hover with a mouse) a step to see where it sits on the line.
+     On phones the line also follows you as you scroll past the steps. */
+  document.querySelectorAll("[data-stepper]").forEach(function (stepper) {
+    var steps = Array.prototype.slice.call(stepper.querySelectorAll("[data-step]"));
+    if (!steps.length) return;
+    var active = -1;
+
+    var setActive = function (index) {
+      if (index === active) return;
+      var forward = index > active;
+      steps.forEach(function (step, i) {
+        // Pieces of line fill one after another, in the direction you moved.
+        var order = forward ? i - Math.max(active, 0) : active - 1 - i;
+        step.style.setProperty("--delay", Math.max(order, 0) * 0.12 + "s");
+        step.classList.toggle("is-done", i < index);
+        step.classList.toggle("is-current", i === index);
+        if (i === index) step.setAttribute("aria-current", "step");
+        else step.removeAttribute("aria-current");
+      });
+      active = index;
+    };
+
+    steps.forEach(function (step, i) {
+      var head = step.querySelector(".step-head");
+      if (!head) return;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "step-btn";
+      while (head.firstChild) button.appendChild(head.firstChild);
+      head.appendChild(button);
+      button.addEventListener("click", function () {
+        setActive(i);
+      });
+      button.addEventListener("pointerenter", function (e) {
+        if (e.pointerType === "mouse") setActive(i);
+      });
+    });
+    stepper.classList.add("is-interactive");
+    setActive(0);
+
+    // Phones: the step in the middle of the screen becomes the current one.
+    if ("IntersectionObserver" in window && window.matchMedia) {
+      var narrow = window.matchMedia("(max-width: 900px)");
+      var io = new IntersectionObserver(
         function (entries) {
-          task.on = entries[0].isIntersecting;
-          if (task.on) schedule();
-        },
-        { rootMargin: "25% 0px 25% 0px" }
-      ).observe(el);
-      fn();
-    };
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    var clamp = function (v) {
-      return v < 0 ? 0 : v > 1 ? 1 : v;
-    };
-
-    // Services showcase: the card nearest the middle of the screen is "in focus"
-    var showcase = document.querySelector("[data-showcase]");
-    if (showcase) {
-      var cards = showcase.querySelectorAll("[data-showcase-card]");
-      var navItems = showcase.querySelectorAll(".showcase-nav li");
-      var cardList = showcase.querySelector(".showcase-cards");
-      var activeCard = -1;
-      onScreen(showcase, function () {
-        var vh = window.innerHeight;
-        var middle = vh / 2;
-        var best = 0;
-        var bestFocus = -1;
-        cards.forEach(function (card, i) {
-          var r = card.getBoundingClientRect();
-          var focus = 1 - clamp(Math.abs(r.top + r.height / 2 - middle) / (vh * 0.7));
-          card.style.setProperty("--f", focus.toFixed(3));
-          if (focus > bestFocus) {
-            bestFocus = focus;
-            best = i;
-          }
-        });
-        if (best !== activeCard) {
-          navItems.forEach(function (li, i) {
-            li.classList.toggle("is-active", i === best);
+          if (!narrow.matches) return;
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) setActive(steps.indexOf(entry.target));
           });
-          activeCard = best;
-        }
-        if (cardList) {
-          var lr = cardList.getBoundingClientRect();
-          showcase.style.setProperty("--p", clamp((middle - lr.top) / lr.height).toFixed(3));
-        }
+        },
+        { rootMargin: "-45% 0px -45% 0px" }
+      );
+      steps.forEach(function (step) {
+        io.observe(step);
       });
     }
+  });
 
-    // Process: the line fills in and each step lights up as you scroll
-    var process = document.querySelector("[data-process]");
-    if (process) {
-      var steps = process.querySelectorAll(".steps li");
-      onScreen(process, function () {
-        // Fills while the top of the steps moves from 85% to 30% of the screen height.
-        var vh = window.innerHeight;
-        var r = process.getBoundingClientRect();
-        var p = clamp((vh * 0.85 - r.top) / (vh * 0.55));
-        process.style.setProperty("--p", p.toFixed(3));
-        var last = steps.length - 1;
-        steps.forEach(function (li, i) {
-          li.classList.toggle("is-lit", p >= (last > 0 ? i / last : 0) - 0.001);
-        });
+  /* ---------- Name card: tilts a little towards the mouse ---------- */
+  var tilt = document.querySelector("[data-tilt]");
+  if (
+    tilt &&
+    window.matchMedia &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    var hero = tilt.closest("section") || tilt;
+    var frame = null;
+    hero.addEventListener("pointermove", function (e) {
+      if (frame) return;
+      frame = requestAnimationFrame(function () {
+        frame = null;
+        var r = tilt.getBoundingClientRect();
+        var x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+        var y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+        tilt.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
+        tilt.style.setProperty("--rx", (y * -8).toFixed(2) + "deg");
       });
-    }
-
-    // Cards in the hero move at slightly different speeds (wide screens only)
-    var floating = document.querySelectorAll("[data-parallax]");
-    if (floating.length) {
-      var wide = window.matchMedia("(min-width: 921px)");
-      var hero = floating[0].closest("section") || document.body;
-      onScreen(hero, function () {
-        var y = window.scrollY || window.pageYOffset || 0;
-        floating.forEach(function (el) {
-          var speed = wide.matches ? parseFloat(el.getAttribute("data-parallax")) || 0 : 0;
-          el.style.transform = speed ? "translate3d(0," + (y * speed).toFixed(1) + "px,0)" : "";
-        });
-      });
-    }
+    });
+    hero.addEventListener("pointerleave", function () {
+      tilt.style.setProperty("--ry", "0deg");
+      tilt.style.setProperty("--rx", "0deg");
+    });
   }
 
   /* ---------- Footer year ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) {
-    el.textContent = new Date().getFullYear();
+    el.textContent = String(new Date().getFullYear());
   });
 })();
