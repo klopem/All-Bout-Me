@@ -105,8 +105,9 @@ Each Dutch page has an English twin in the `en/` folder. **Change both** when yo
 | What | Where |
 |---|---|
 | Email address | Appears on every page. Use "find and replace" for `klopemserok@gmail.com` in all `.html` files |
-| Starting prices per service | `diensten.html` and `en/services.html`: the number in `<strong>€20</strong>` next to "Vanaf" / "From". The website price (€20) is yours; the others are **example prices**, marked `VOORBEELDPRIJS` / `EXAMPLE PRICE` |
-| Maintenance plans (Basis, Standaard, Compleet) | Same pages, section "Onderhoud en beveiliging" / "Maintenance and security". The monthly prices (€5, €10, €20) are **examples**; what each plan includes can also be changed |
+| Starting prices per service | `diensten.html` and `en/services.html`: the number in `<strong>€250</strong>` next to "Vanaf" / "From". Yours: website from €250 (one page), €400–€750 for 3–5 pages (the line under it), and €20 an hour for project management. Software (€50), research (€60) and print (€40) are still **example prices**, marked `VOORBEELDPRIJS` / `EXAMPLE PRICE` |
+| Maintenance plans (Basis, Standaard, Compleet) | Same pages, section "Onderhoud en beveiliging" / "Maintenance and security": €10, €25 and €60 a month, plus €20 an hour for extra work. What each plan includes can be changed too. Basis includes the hosting and domain costs, so check that a client's domain fits in that price |
+| "Vanaf €250" on the home page and in the FAQ | `index.html`, `diensten.html` and their English versions: search for `€250` if you change the website price |
 | Services and their bullet points | `diensten.html` and `en/services.html`; short versions on `index.html` and `en/index.html` |
 | Your story, skills, education | `over-mij.html` and `en/about.html` |
 | Portfolio | `werk.html` and `en/work.html` (see below) |
