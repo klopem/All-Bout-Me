@@ -79,13 +79,13 @@ window.KLOPEM_AVAILABILITY = {
 };
 ```
 
-Edit it on github.com with the pencil icon, then commit. The board on the home page, the contact
-page and in the footer of every page updates in both languages:
+Edit it on github.com with the pencil icon, then commit. The counter on the contact page and in
+the footer of every page updates in both languages:
 
 | Situation | What visitors see |
 |---|---|
-| Plenty of room | "Beschikbaar / Available" with a softly pulsing red dot |
-| 3 or fewer spots left | "Bijna vol / Almost full" with a steady red dot |
+| Plenty of room | "Beschikbaar / Available" with a red dot |
+| 3 or fewer spots left | "Bijna vol / Almost full" with a red dot |
 | All spots taken | "Vol / Full" with an empty ring, the date from `nextOpening`, and a waiting-list note on the contact form |
 
 Each form message also includes the availability at the moment it was sent (e.g. `0/10 (open)`).
@@ -103,12 +103,12 @@ Search the files for these markers. They are comments, so visitors never see the
 | Marker | Meaning |
 |---|---|
 | `AANPASSEN` / `EDIT` | Text you should check or fill in |
-| `VOORBEELD` / `SAMPLE` | Example portfolio projects to replace or delete |
+| `VOORBEELDPRIJS` / `EXAMPLE PRICE` | A starting price that is still an example |
 | `FORMULIER INSTELLEN` / `FORM SETUP` | Contact form key (see section 2) |
 
 Each Dutch page has an English twin in the `en/` folder. **Change both** when you edit text.
 
-> **Important: the pages are generated.** All 12 pages and `404.html` are written by
+> **Important: the pages are generated.** All 8 pages, `404.html` and the 4 forwarding pages are written by
 > `tools/build.py` (see "Editing with the page generator" below). A quick fix directly in an
 > HTML file works, but the next time the generator runs it overwrites that file. So make the
 > same change in `tools/build.py` too (or ask whoever runs it to).
@@ -120,39 +120,21 @@ Each Dutch page has an English twin in the `en/` folder. **Change both** when yo
 | Maintenance plans (Basis, Standaard, Compleet) | Same pages, section "Onderhoud en beveiliging" / "Maintenance and security": €10, €25 and €60 a month, plus €20 an hour for extra work. What each plan includes can be changed too. Basis includes the hosting and domain costs, so check that a client's domain fits in that price |
 | "Vanaf €250" on the home page and in the FAQ | `index.html`, `diensten.html` and their English versions: search for `€250` if you change the website price |
 | Services and their bullet points | `diensten.html` and `en/services.html`; short versions on `index.html` and `en/index.html` |
-| Your story, skills, education | `over-mij.html` and `en/about.html` |
-| Portfolio | `werk.html` and `en/work.html` (see below) |
+| Your story and skills | `ABOUT` in `tools/build.py` (the skills list is in there too). It shows on the home page, in the "Over mij" / "About me" section. The note "Lage prijs, volle inzet" (low price, full effort, you pay on delivery) is there too |
+| The five languages on the home page | `LANGS` in `tools/build.py`. The flags are in `assets/img/flags/`. Clicking a language opens the contact form with that language already chosen |
+| What the menu previews show (computers only) | `PREVIEW` in `tools/build.py` |
 | Privacy notice | `privacy.html` and `en/privacy.html`. A simple starting point, not legal advice. Check how long you keep messages |
 | KvK number | Once you register with the Dutch Chamber of Commerce (KvK), Dutch rules require your KvK number on your website. Put it in `assets/js/footer-config.js` (see "Footer settings" below) |
-| Colours and sizes | The variables at the top of `assets/css/style.css` (see "Colours and animations" below) |
+| Colours and sizes | The variables at the top of `assets/css/style.css` (see "Colours, fonts and motion" below) |
 | Footer | `assets/js/footer-config.js` (see "Footer settings" below) |
 
-### Add a real project to your portfolio
+### Pages that were removed
 
-In `werk.html` (and `en/work.html`), replace a sample `<li class="project" ...>` block with:
-
-```html
-<li class="project" data-category="web">
-  <img class="project-img" src="assets/img/my-project.jpg" alt="Homepage of the bakery website">
-  <div class="project-body">
-    <div class="project-tags"><span class="tag">Website</span></div>
-    <h2>Website for Bakkerij Example</h2>
-    <p>What the client needed, what you did, and the result.</p>
-    <dl class="project-meta">
-      <dt>Rol</dt><dd>Design and build</dd>
-      <dt>Middelen</dt><dd>HTML, CSS</dd>
-    </dl>
-    <a class="text-link" href="https://example.com">Bekijk de website</a>
-  </div>
-</li>
-```
-
-- `data-category` decides which filter button shows the project. Use one or more of `web`,
-  `software`, `pm`, `research`, `design`, separated by spaces.
-- Put images in `assets/img/`. On English pages the path starts with `../assets/img/`.
-- For a client under a non-disclosure agreement, leave out the name and add
-  `<span class="tag">Vertrouwelijke klant</span>` (English: `Confidential client`).
-- When all samples are gone, delete the red "Dit zijn voorbeelden" notice at the top of the page.
+The separate **Werk** (portfolio) and **Over mij** (about) pages are gone: the services live on
+the Diensten page, and your story is on the home page. Their old addresses still work and forward
+visitors: `werk.html` goes to Diensten, `over-mij.html` to the "Over mij" part of the home page
+(the same for `en/work.html` and `en/about.html`). When you have finished real client projects,
+they can get a section on the home page.
 
 ### Footer settings
 
@@ -169,31 +151,46 @@ page follows within a minute or two.
 | `legal` | A bottom line with ©, your name and the privacy link. Off for now |
 | `kvkNumber` | Your 8-digit KvK number, e.g. `"12345678"`. It shows in the bottom line, so also set `legal: true` |
 | `layout` | `"wide"` (blocks side by side) or `"centered"` |
-| `texts` | Your own title, text and button label for the contact block, per language. Put `*stars*` around words to make them red |
+| `texts` | Your own title, text and button label for the contact block, per language. Put `*stars*` around words to give them the accent colour |
 | `extraLinks` | Extra links under "Contact", e.g. LinkedIn. Only `https://`, `mailto:` and `tel:` links are accepted |
 
 Without JavaScript, visitors see the standard footer.
 
-### Colours and animations
+### Colours, fonts and motion
 
 The site uses **three colours**, set at the top of `assets/css/style.css`:
 
 | Variable | Colour | Used for |
 |---|---|---|
-| `--black` | `#0b0b0c` | Background |
-| `--white` | `#f5f5f7` | Text |
-| `--red` | `#c8102e` | The one bright colour: buttons, highlights, numbers |
+| `--night` | `#15110e` | Background (a warm black) |
+| `--ivory` | `#f2ebdf` | Text and the name card |
+| `--wine` | `#7a1d2c` | Used sparingly: buttons, the MNH mark, the current step |
 
-Everything else (card backgrounds, borders, grey text, a lighter red for small links) is a shade
-of these three, listed right under them. Change a colour there and the whole site follows.
+Everything else (raised surfaces, hairlines, softer text, a light rose for small accent text) is a
+shade of these three, listed right under them. Change a colour there and the whole site follows.
 
-The animations are made with plain CSS and a little JavaScript in `main.js`, no libraries:
-words of headings slide up, blocks fade in as you scroll, numbers count up, the service cards on
-the home page grow as they reach the middle of the screen, the "how we work" line fills as you
-scroll, and cards light up under the mouse. Moving between pages fades smoothly in browsers that
-support it. **Visitors who ask their device for less motion get no animations at all**, and
-nothing is ever hidden: if the script doesn't load, everything shows after at most 3 seconds.
-To animate a new block, give its HTML tag `data-reveal`.
+**Fonts:** headings use **Newsreader** (a serif), text uses **Schibsted Grotesk**. Both are stored
+in `assets/fonts/`, so no outside font service is used. Both are free under the SIL Open Font
+License (`OFL-Newsreader.txt`, `OFL-SchibstedGrotesk.txt`).
+
+**Flags:** the Dutch, British, Turkish and Arab League flags in `assets/img/flags/` come from
+flag-icons (MIT license, see `LICENSE.txt` there). The Kurdistan flag was drawn for this site.
+
+**Motion** is plain CSS and a little JavaScript in `main.js`, no libraries:
+
+- When the home page opens, the headline rises line by line and the name card settles in.
+- Under it, the list of services drifts slowly to the left. It pauses when you hover it.
+- Clicking a service (01 to 06) slides its details in. The arrow keys also move between services.
+- In "Zo werken we samen", the line fills up to the step you click (or hover with a mouse). On
+  phones it follows you as you scroll past the steps.
+- On a computer, hovering the menu opens a preview under the bar. Moving to the next item slides
+  its preview in from that side.
+- The name card tilts a little towards the mouse.
+- Moving between pages fades in browsers that support it.
+
+**Visitors who ask their device for less motion** get a still page: the list doesn't drift and
+nothing slides, the service details just swap with a short fade. Without JavaScript, every service
+shows one under the other and the steps show as a plain list.
 
 ### Editing with the page generator
 
@@ -204,7 +201,7 @@ one file, in Dutch and English side by side. After a change, run from the reposi
 python3 tools/build.py
 ```
 
-It rewrites all 12 pages and `404.html`, and also works out the security fingerprints (see
+It rewrites the 8 pages, `404.html` and the 4 forwarding pages, and also works out the security fingerprints (see
 section 8) so you never have to. It needs only Python 3, nothing else. Check the result with
 the local preview (section 7), then commit the changed files.
 
@@ -264,9 +261,10 @@ your visitors and your inbox:
     GoatCounter: add `https://gc.zgo.at` to `script-src` and `https://YOURNAME.goatcounter.com`
     to both `connect-src` and `img-src`.
   - The line allows one small inline script in each page head by its fingerprint (`sha256-…`).
-    It switches on the animations early. Don't edit it in the HTML: change `INLINE_JS` in
-    `tools/build.py` and run it, which updates the fingerprint on every page. (If they ever stop
-    matching, the site still works, just without animations.)
+    It marks the page as "JavaScript on" before anything is drawn, so the phone menu folds away
+    without a flash. Don't edit it in the HTML: change `INLINE_JS` in `tools/build.py` and run it,
+    which updates the fingerprint on every page. (If they ever stop matching, the site still
+    works; the phone menu then shows as a row of links.)
   - `404.html` has its own, even stricter rule with fingerprints of its `<style>` and `<script>`.
     They are also worked out by `tools/build.py`: edit `STYLE_404` and `SCRIPT_404` there and
     run it.
@@ -291,21 +289,22 @@ few minutes to become clickable after Pages is switched on). Everyone then gets 
 ```
 index.html            Home (Dutch)          en/index.html      Home (English)
 diensten.html         Services              en/services.html
-werk.html             Portfolio             en/work.html
-over-mij.html         About                 en/about.html
 contact.html          Contact + form        en/contact.html
 privacy.html          Privacy notice        en/privacy.html
 404.html              "Page not found" (both languages)
+werk.html, over-mij.html   Forward old links  en/work.html, en/about.html
 tools/build.py        Page generator: all texts and prices; run it to rebuild the pages
 assets/css/style.css  All styling (the three colours and sizes at the top)
 assets/js/availability.js   ← your 0/10 counter
 assets/js/footer-config.js  ← what the footer shows
-assets/js/main.js     Menu, counter, animations, footer settings, portfolio filter, contact form
-assets/fonts/         Inter font (SIL Open Font License, see OFL-LICENSE.txt)
+assets/js/main.js     Menu and previews, counter, service panels, steps, footer settings, contact form
+assets/fonts/         Newsreader and Schibsted Grotesk (SIL Open Font License)
 assets/img/           Favicon, app icon, share picture; put your images here
+assets/img/flags/     The five language flags
 .nojekyll             Tells GitHub Pages to serve the files as-is
 ```
 
 **Accessibility built in:** semantic HTML, a skip link, keyboard-friendly menu and form, visible
-focus outlines, large readable high-contrast text, headings that screen readers read as whole
-sentences (the word animation is hidden from them), and no motion for visitors who ask for less.
+focus outlines, services and steps that work with the keyboard, large readable high-contrast
+text, a headline that screen readers read as one sentence (the line-by-line animation is hidden
+from them), and no motion for visitors who ask for less.

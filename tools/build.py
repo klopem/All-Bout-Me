@@ -5,7 +5,8 @@ Edit the texts and settings in this file, then run from the repository folder:
 
     python3 tools/build.py
 
-The pages are written next to this "tools" folder, together with 404.html.
+The pages are written next to this "tools" folder, together with 404.html and small
+forwarding pages for old addresses (werk.html, over-mij.html).
 See README.md, section "Editing with the page generator".
 """
 import base64, hashlib, os, sys, textwrap
@@ -19,14 +20,10 @@ EMAIL = "klopemserok@gmail.com"
 ACCESS_KEY = "b423a85b-623c-4a39-9a06-d2d735d18dd2"
 GITHUB = "https://github.com/klopem"
 SITE_URL = "https://klopem.github.io/All-Bout-Me/"
-# The one small script inside each page's <head>. It marks that JavaScript works ("js")
-# and switches the animations on early ("motion"), so text doesn't flash before it animates.
-# If main.js never loads, it switches them off again after 3 seconds so nothing stays hidden.
+# The one small script inside each page's <head>. It marks that JavaScript works ("js"),
+# so the phone menu folds away before the page shows instead of after.
 # The security policy allows exactly this script by its fingerprint (JS_HASH), worked out here.
-INLINE_JS = ('(function(d){d.classList.add("js");'
-             'if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window){'
-             'd.classList.add("motion");setTimeout(function(){if(!window.KLOPEM_MOTION)d.classList.remove("motion")},3000)}'
-             '})(document.documentElement);')
+INLINE_JS = 'document.documentElement.classList.add("js");'
 JS_HASH = base64.b64encode(hashlib.sha256(INLINE_JS.encode()).digest()).decode()
 CSP = ("default-src 'self'; script-src 'self' 'sha256-" + JS_HASH + "'; style-src 'self'; img-src 'self'; "
        "font-src 'self'; connect-src 'self' https://api.web3forms.com; "
@@ -38,15 +35,28 @@ UPDATED_EN = "20 December 2026"
 PAGES = {
     "home": {"nl": "index.html", "en": "en/index.html"},
     "services": {"nl": "diensten.html", "en": "en/services.html"},
-    "work": {"nl": "werk.html", "en": "en/work.html"},
-    "about": {"nl": "over-mij.html", "en": "en/about.html"},
     "contact": {"nl": "contact.html", "en": "en/contact.html"},
     "privacy": {"nl": "privacy.html", "en": "en/privacy.html"},
 }
 
+# Old addresses that still work: they send visitors on to the new place.
+REDIRECTS = {
+    "werk.html": ("nl", "services", ""),
+    "en/work.html": ("en", "services", ""),
+    "over-mij.html": ("nl", "home", "#over-mij"),
+    "en/about.html": ("en", "home", "#about"),
+}
+
+# Sections of the home page, with their address (#...) per language.
+HOME_IDS = {
+    "nl": {"services": "diensten", "about": "over-mij", "langs": "talen", "process": "werkwijze"},
+    "en": {"services": "services", "about": "about", "langs": "languages", "process": "process"},
+}
+
+# Top bar: (key, label, page, section on that page)
 NAV = {
-    "nl": [("home", "Home"), ("services", "Diensten"), ("work", "Werk"), ("about", "Over mij")],
-    "en": [("home", "Home"), ("services", "Services"), ("work", "Work"), ("about", "About")],
+    "nl": [("home", "Home", "home", ""), ("services", "Diensten", "services", ""), ("about", "Over mij", "home", "about")],
+    "en": [("home", "Home", "home", ""), ("services", "Services", "services", ""), ("about", "About", "home", "about")],
 }
 
 UI = {
@@ -64,7 +74,10 @@ UI = {
         "region": "Noord-Brabant, Nederland",
         "privacy": "Privacyverklaring",
         "locale": "nl_NL",
-        "og_alt": "projectmanager in Noord-Brabant",
+        "og_alt": "ontwikkelaar en projectmanager in Noord-Brabant",
+        "role": "Ontwikkelaar en projectmanager",
+        "region_short": "Noord-Brabant",
+        "card_label": f"Visitekaartje van {NAME}",
     },
     "en": {
         "skip": "Skip to content",
@@ -80,7 +93,10 @@ UI = {
         "region": "North Brabant, the Netherlands",
         "privacy": "Privacy notice",
         "locale": "en_GB",
-        "og_alt": "project manager in North Brabant",
+        "og_alt": "developer and project manager in North Brabant",
+        "role": "Developer and project manager",
+        "region_short": "North Brabant",
+        "card_label": f"Business card of {NAME}",
     },
 }
 
@@ -94,115 +110,149 @@ def href(from_lang, page, to_lang=None, frag=""):
     return target + frag
 
 
+def home_link(lang, section, current):
+    """Link to a section of the home page; just "#section" when already on it."""
+    frag = "#" + HOME_IDS[lang][section]
+    return frag if current == "home" else href(lang, "home", frag=frag)
+
+
 def asset(lang, path):
     return ("../" if lang == "en" else "") + "assets/" + path
 
 
 # ---------------------------------------------------------------- small building blocks
 
-ARROW = ('<svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">'
-         '<path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" '
-         'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-
-# Simple line icons (48x48), drawn with the text colour.
-ICONS = {
-    "website": '<rect x="5" y="9" width="38" height="30" rx="5"/><path d="M5 17h38"/><path d="M10 13h.01M14 13h.01M18 13h.01"/><path d="M12 25h14M12 31h22"/>',
-    "software": '<path d="M17 15 8 24l9 9M31 15l9 9-9 9M27 11l-6 26"/>',
-    "project-management": '<rect x="6" y="8" width="10" height="32" rx="3"/><rect x="19" y="8" width="10" height="21" rx="3"/><rect x="32" y="8" width="10" height="26" rx="3"/>',
-    "research": '<path d="M27 6H13a3 3 0 0 0-3 3v30a3 3 0 0 0 3 3h10"/><path d="M27 6l9 9v7"/><path d="M27 6v9h9"/><path d="M16 18h7M16 24h11"/><circle cx="32" cy="33" r="6"/><path d="m36.5 37.5 5 5"/>',
-    "print-design": '<rect x="10" y="5" width="28" height="38" rx="3"/><circle cx="19" cy="15.5" r="3.5"/><path d="m10 34 9-9 7 7 4-4 8 8"/>',
-    "maintenance": '<path d="M24 5 9 11v11c0 9.5 6.3 17.3 15 20 8.7-2.7 15-10.5 15-20V11L24 5Z"/><path d="m17.5 24 4.5 4.5 8.5-9"/>',
-    "other": '<path d="M9 10h30a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-8 7v-7H9a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z"/><path d="M20 19a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1.2-1.5 2.3M24 29h.01"/>',
-    "lock": '<rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M24 29v5"/>',
-    "talk": '<path d="M8 9h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H19l-7 6v-6H8a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z"/><path d="M12 17h16M12 22h10"/><path d="M40 17h0a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4h-2v5l-6-5h-6"/>',
-    "seats": '<circle cx="17" cy="16" r="5"/><circle cx="33" cy="16" r="5"/><path d="M7 38c0-6 4.5-10 10-10s10 4 10 10"/><path d="M27.5 29.5A10 10 0 0 1 33 28c5.5 0 9 4 9 10"/>',
-    "check": '<circle cx="24" cy="24" r="18"/><path d="m16 24.5 5.5 5.5L32 19"/>',
-}
-
-
-def icon(name, cls="icon", size=48):
-    return (f'<svg class="{cls}" viewBox="0 0 48 48" width="{size}" height="{size}" aria-hidden="true" focusable="false" '
-            f'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</svg>')
-
-
 def btn(label, url, kind="primary", label_attr=""):
-    """A rounded button. Primary (red) buttons get the white circle with an arrow."""
-    if kind == "primary":
-        return (f'<a class="btn btn-primary" href="{url}"><span{label_attr}>{label}</span>'
-                f'<span class="btn-icon" aria-hidden="true">{ARROW}</span></a>')
-    return f'<a class="btn btn-{kind}" href="{url}">{label}</a>'
+    """A rounded button: "primary" (wine red) or "secondary" (outline)."""
+    return f'<a class="btn btn-{kind}" href="{url}"><span{label_attr}>{label}</span></a>'
 
 
-def more(label, url):
-    """A red text link with an arrow, like "More information ->"."""
-    return f'<a class="link-arrow" href="{url}">{label}{ARROW}</a>'
+def text_link(label, url):
+    return f'<a class="text-link" href="{url}">{label}</a>'
 
 
-def split(text):
-    """Heading text that slides up word by word. Put *stars* around words to make them red.
-    Screen readers read the plain sentence; the animated copy is hidden from them."""
-    plain = text.replace("*", "")
-    out, accent = [], False
-    for w in text.split(" "):
-        if w.startswith("*"):
-            accent, w = True, w[1:]
-        end = w.endswith("*")
-        if end:
-            w = w[:-1]
-        out.append(f'<span class="w{" accent" if accent else ""}"><span>{w}</span></span>')
-        if end:
-            accent = False
-    return f'<span class="visually-hidden">{plain}</span><span class="split" aria-hidden="true">{" ".join(out)}</span>'
-
-
-def art_lines(uid, cls="art-lines"):
-    """Decorative thin lines that bulge in and out (drawn, not a photo)."""
-    import math
-    n = 44
-    rings = []
-    for i in range(n):
-        t = i / (n - 1)
-        env = abs(math.sin(math.pi * t * 2.6)) ** 0.85
-        x = 10 + t * 380
-        rings.append(f'<ellipse cx="{x:.1f}" cy="120" rx="{4 + 20 * env:.1f}" ry="{5 + 105 * env:.1f}"/>')
-    return (f'<svg class="{cls}" viewBox="0 0 400 240" width="400" height="240" aria-hidden="true" focusable="false">'
-            f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="1" y2="0">'
-            '<stop offset="0" stop-color="#f5f5f7" stop-opacity="0.35"/>'
-            '<stop offset="0.5" stop-color="#c8102e"/>'
-            '<stop offset="1" stop-color="#ff5a6e"/></linearGradient></defs>'
-            f'<g fill="none" stroke="url(#{uid})" stroke-width="1">{"".join(rings)}</g></svg>')
+def hero_lines(lines):
+    """The big hero heading, one line per item. Each line rises into view once when the
+    page opens. Screen readers read the plain sentence."""
+    plain = " ".join(lines)
+    spans = "".join(f'<span class="line"><span>{x}</span></span>' for x in lines)
+    return f'<span class="visually-hidden">{plain}</span><span class="lines" aria-hidden="true">{spans}</span>'
 
 
 def page_head(h1, lead):
     return f"""<section class="page-head" aria-labelledby="page-title">
   <div class="container">
-    <h1 id="page-title" data-split>{split(h1)}</h1>
-    <p class="lead" data-reveal>{lead}</p>
+    <h1 id="page-title">{h1}</h1>
+    <p class="lead">{lead}</p>
   </div>
 </section>"""
+
+
+def name_card(lang, cls="name-card"):
+    """The business card in the hero (and, smaller, in the menu preview)."""
+    u = UI[lang]
+    return f"""<div class="{cls}" role="group" aria-label="{u["card_label"]}">
+  <div class="card-top">
+    <span class="card-mark" aria-hidden="true">{INITIALS}</span>
+    <span class="card-brand">{BRAND}</span>
+  </div>
+  <div class="card-body">
+    <p class="card-name">{NAME}</p>
+    <p class="card-role">{u["role"]}</p>
+  </div>
+  <div class="card-foot">
+    <span>{u["region_short"]}</span>
+    <span>{EMAIL}</span>
+  </div>
+</div>"""
+
+
+# What shows when you hover over the top bar (computers only).
+PREVIEW = {
+    "nl": dict(
+        home=[("services", "Waar ik je mee help", "Zes diensten, van website tot flyer"),
+              ("about", "Over mij", "Wie ik ben en hoe ik werk"),
+              ("langs", "In jouw taal", "Contact in vijf talen"),
+              ("process", "Zo werken we samen", "Vijf duidelijke stappen")],
+        about_line="Beginner, en daar ben ik eerlijk over. Ik ben pas tevreden als alles klopt.",
+        about_link="Lees mijn verhaal",
+        contact_line="Vertel kort wat je zoekt. Mail me of vul het formulier in.",
+        contact_btn="Vraag een offerte aan",
+        from_="Vanaf",
+    ),
+    "en": dict(
+        home=[("services", "What I can help with", "Six services, from websites to flyers"),
+              ("about", "About me", "Who I am and how I work"),
+              ("langs", "In your language", "Contact in five languages"),
+              ("process", "How we'll work together", "Five clear steps")],
+        about_line="A beginner, and honest about it. I'm only happy when everything is right.",
+        about_link="Read my story",
+        contact_line="Tell me briefly what you're looking for. Email me or fill in the form.",
+        contact_btn="Request a quote",
+        from_="From",
+    ),
+}
+
+
+def nav_preview(lang, current):
+    """Preview panels under the top bar. Mouse only and hidden from screen readers:
+    every link in them is also in the menu or on the page."""
+    p = PREVIEW[lang]
+    home_items = "\n".join(
+        f'          <a class="pv-item" href="{home_link(lang, key, current)}" tabindex="-1"><strong>{h}</strong><span>{d}</span></a>'
+        for key, h, d in p["home"]
+    )
+    svc = []
+    for i, (sid, title, price) in enumerate(service_index(lang), 1):
+        svc.append(f'          <a class="pv-item" href="{href(lang, "services", frag="#" + sid)}" tabindex="-1">'
+                   f'<span class="pv-num">{i:02d}</span><strong>{title}</strong><span>{p["from_"]} {price}</span></a>')
+    svc = "\n".join(svc)
+    return f"""      <div class="nav-preview" aria-hidden="true" data-nav-preview>
+        <div class="pv-pane pv-home" data-pane="home">
+{home_items}
+        </div>
+        <div class="pv-pane pv-services" data-pane="services">
+{svc}
+        </div>
+        <div class="pv-pane pv-about" data-pane="about">
+{textwrap.indent(name_card(lang, "name-card name-card-mini"), "          ")}
+          <div class="pv-text">
+            <p>{p["about_line"]}</p>
+            <a class="text-link" href="{home_link(lang, "about", current)}" tabindex="-1">{p["about_link"]}</a>
+          </div>
+        </div>
+        <div class="pv-pane pv-contact" data-pane="contact">
+          <div class="pv-text">
+            <p class="pv-email">{EMAIL}</p>
+            <p>{p["contact_line"]}</p>
+          </div>
+          <a class="btn btn-primary" href="{href(lang, "contact")}" tabindex="-1"><span>{p["contact_btn"]}</span></a>
+        </div>
+      </div>"""
 
 
 def header(lang, current):
     u = UI[lang]
     items = []
-    for key, label in NAV[lang]:
+    for key, label, page_key, section in NAV[lang]:
+        url = home_link(lang, section, current) if section else href(lang, page_key)
         cur = ' aria-current="page"' if key == current else ""
-        items.append(f'            <li><a href="{href(lang, key)}"{cur}>{label}</a></li>')
+        items.append(f'            <li><a href="{url}" data-preview="{key}"{cur}>{label}</a></li>')
     other = "en" if lang == "nl" else "nl"
     items.append(
         f'            <li class="nav-lang"><a href="{href(lang, current, other)}" hreflang="{u["lang_code"]}" lang="{u["lang_code"]}" title="{u["lang_label"]}">{u["lang_link"]}</a></li>'
     )
     cur = ' aria-current="page"' if current == "contact" else ""
-    items.append(f'            <li class="nav-cta"><a href="{href(lang, "contact")}"{cur}><span>{u["contact"]}</span><span class="btn-icon" aria-hidden="true">{ARROW}</span></a></li>')
+    items.append(f'            <li class="nav-cta"><a class="btn btn-primary" href="{href(lang, "contact")}" data-preview="contact"{cur}><span>{u["contact"]}</span></a></li>')
     nav_items = "\n".join(items)
     return f"""  <a class="skip-link" href="#main">{u["skip"]}</a>
 
-  <header class="site-header">
+  <header class="site-header" data-header>
     <div class="container">
       <div class="header-bar">
         <a class="brand" href="{href(lang, "home")}" aria-label="{u["home_label"]}">
           <span class="brand-mark" aria-hidden="true">{INITIALS}</span>
-          <span>{BRAND}</span>
+          <span class="brand-name">{BRAND}</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
           <span class="nav-toggle-icon" aria-hidden="true"></span>
@@ -214,20 +264,21 @@ def header(lang, current):
           </ul>
         </nav>
       </div>
+{nav_preview(lang, current)}
     </div>
   </header>
 """
 
 
 FOOTER_TEXT = {
-    "nl": dict(title="Laten we *samenwerken.*",
-               text="Vertel kort wat je zoekt. Je krijgt binnen een dag antwoord, in het Nederlands, Engels, Koerdisch, Turks of Arabisch.",
+    "nl": dict(title="Laten we samenwerken.",
+               text="Vertel kort wat je zoekt. Ik antwoord in het Nederlands, Engels, Koerdisch, Turks of Arabisch.",
                button="Vraag een offerte aan", email_btn="Stuur een e-mail",
                av_h="Beschikbaarheid", av_label="Beschikbaar", unit="klanten", of="van",
                av_status="Er is plek voor je project. Nieuwe opdrachten kunnen direct starten.",
                pages="Pagina's", contact="Contact", lang_h="Taal", kvk="KvK"),
-    "en": dict(title="Let's work *together.*",
-               text="Tell me briefly what you're looking for. You'll hear back within a day, in Dutch, English, Kurdish, Turkish or Arabic.",
+    "en": dict(title="Let's work together.",
+               text="Tell me briefly what you're looking for. I can reply in Dutch, English, Kurdish, Turkish or Arabic.",
                button="Request a quote", email_btn="Send an email",
                av_h="Availability", av_label="Available", unit="clients", of="of",
                av_status="There's room for your project. New work can start right away.",
@@ -241,7 +292,8 @@ def footer(lang, current):
     u = UI[lang]
     f = FOOTER_TEXT[lang]
     links = "\n".join(
-        f'              <li><a href="{href(lang, k)}">{label}</a></li>' for k, label in NAV[lang]
+        f'              <li><a href="{home_link(lang, section, current) if section else href(lang, page_key)}">{label}</a></li>'
+        for key, label, page_key, section in NAV[lang]
     )
     links += f'\n              <li><a href="{href(lang, "contact")}">{u["contact"]}</a></li>'
     other = "en" if lang == "nl" else "nl"
@@ -258,7 +310,7 @@ def footer(lang, current):
     <div class="container">
       <div class="footer-top" data-footer-top{top_hidden}>
         <div class="footer-cta" data-footer-part="contact"{top_hidden}>
-          <h2 class="footer-title" data-split data-footer-title>{split(f["title"])}</h2>
+          <h2 class="footer-title" data-footer-title>{f["title"]}</h2>
           <p class="footer-text" data-footer-text>{f["text"]}</p>
           <a class="footer-email" href="mailto:{EMAIL}">{EMAIL}</a>
           <div class="btn-row">
@@ -337,7 +389,7 @@ def page(lang, key, title, description, body):
   <meta name="description" content="{description}">
   <meta name="author" content="{NAME}">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#15110e">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{BRAND}">
   <meta property="og:title" content="{title}">
@@ -350,6 +402,8 @@ def page(lang, key, title, description, body):
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{asset(lang, "img/favicon.svg")}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{asset(lang, "img/apple-touch-icon.png")}">
+  <link rel="preload" href="{asset(lang, "fonts/newsreader-latin-standard-normal.woff2")}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{asset(lang, "fonts/schibsted-grotesk-latin-wght-normal.woff2")}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{asset(lang, "css/style.css")}">
   <script>{INLINE_JS}</script>
   <script src="{asset(lang, "js/availability.js")}" defer></script>
@@ -487,18 +541,86 @@ SERVICES = {
     ],
 }
 
-# Language tiles: (code on the tile, tile style, name, small line under it)
-LANG_TILES = {
-    "nl": [("NL", "tile-red", "Nederlands", "Taal van deze site"),
-           ("EN", "tile-white", "Engels", '<span lang="en">English</span>'),
-           ("KU", "tile-black", "Koerdisch", '<span lang="ku">Kurdî (Kurmancî)</span>'),
-           ("TR", "tile-red", "Turks", '<span lang="tr">Türkçe</span>'),
-           ("AR", "tile-white", "Arabisch", '<span lang="ar" dir="rtl">العربية</span>')],
-    "en": [("NL", "tile-red", "Dutch", '<span lang="nl">Nederlands</span>'),
-           ("EN", "tile-white", "English", "Language of this site"),
-           ("KU", "tile-black", "Kurdish", '<span lang="ku">Kurdî (Kurmancî)</span>'),
-           ("TR", "tile-red", "Turkish", '<span lang="tr">Türkçe</span>'),
-           ("AR", "tile-white", "Arabic", '<span lang="ar" dir="rtl">العربية</span>')],
+# Languages: (code, flag file in assets/img/flags, name, how the language calls itself, "in <language>")
+LANGS = {
+    "nl": [("NL", "nl", "Nederlands", "Taal van deze site", "in het Nederlands"),
+           ("EN", "en", "Engels", '<span lang="en">English</span>', "in het Engels"),
+           ("KU", "ku", "Koerdisch", '<span lang="ku">Kurdî (Kurmancî)</span>', "in het Koerdisch"),
+           ("TR", "tr", "Turks", '<span lang="tr">Türkçe</span>', "in het Turks"),
+           ("AR", "ar", "Arabisch", '<span lang="ar" dir="rtl">العربية</span>', "in het Arabisch")],
+    "en": [("NL", "nl", "Dutch", '<span lang="nl">Nederlands</span>', "in Dutch"),
+           ("EN", "en", "English", "Language of this site", "in English"),
+           ("KU", "ku", "Kurdish", '<span lang="ku">Kurdî (Kurmancî)</span>', "in Kurdish"),
+           ("TR", "tr", "Turkish", '<span lang="tr">Türkçe</span>', "in Turkish"),
+           ("AR", "ar", "Arabic", '<span lang="ar" dir="rtl">العربية</span>', "in Arabic")],
+}
+
+
+def service_index(lang):
+    """The six services as (id on the services page, title, starting price)."""
+    out = []
+    for x in SERVICES[lang][:5]:
+        out.append((x["id"], x["title"], PRICES[lang][x["value"]][0]))
+    m = MAINT[lang]
+    out.append((m["id"], m["h2"], f'{m["plans"][0]["price"]} {m["per"]}'))
+    return out
+
+
+ABOUT = {
+    "nl": dict(
+        h2="Over mij",
+        lead=f"Hoi, ik ben {NAME}. Onder de naam {BRAND} help ik ondernemers met websites, code, planning, onderzoek en drukwerk.",
+        blocks=[
+            ("Beginner, en daar ben ik eerlijk over",
+             ["Ik ben net begonnen als freelancer. Ik heb nog geen lange lijst met klanten, maar wel veel motivatie. Ik bouw graag dingen en houd mezelf graag bezig. En ik ben perfectionistisch: ik ben pas tevreden als alles klopt.",
+              "Dat betekent dat ik niet de snelste ben. Wel krijg je iemand die extra goed oplet, alles twee keer controleert en eerlijk zegt wat wel en niet kan."]),
+            ("PAY", []),
+            ("Mijn verhaal",
+             ["Nederlands is niet mijn eerste taal. Toen ik naar Nederland kwam, heb ik eerst de taal geleerd en ben ik daarna aan de gewone schoolroute begonnen. Op dit moment maak ik de middelbare school af en bouw ik ernaast aan Klopem.",
+              "Daardoor weet ik hoe het is om ergens helemaal opnieuw te beginnen, en hoe belangrijk het is dat iemand dingen duidelijk uitlegt. Dat probeer ik voor mijn klanten ook te doen."]),
+            ("Voor wie ik werk",
+             ["Ik werk vooral voor starters en kleine ondernemers in Eindhoven en de rest van Noord-Brabant. Ook als je al wat langer meegaat en gewoon een betrouwbare, betaalbare website wilt zonder technisch gedoe, ben je bij mij aan het juiste adres."]),
+            ("Buiten het werk",
+             ["Ik ga graag naar de sportschool, leer talen en verdiep me in geschiedenis. Verder houd ik van kunst en muziek, en speel ik graag videogames."]),
+        ],
+        pay_h="Lage prijs, volle inzet",
+        pay="Als beginnende ontwikkelaar houd ik mijn prijzen bewust laag. Dat betekent niet dat ik minder mijn best doe: je krijgt altijd mijn volle inzet. En bij een project betaal je pas bij de oplevering, als alles werkt zoals we hebben afgesproken.",
+        skills_h="Waar ik mee werk",
+        skills=[("HTML en CSS", "structuur en vormgeving"), ("JavaScript", "interactie"), ("Python", "automatisering"),
+                ("Git en GitHub", "versiebeheer"), ("Responsive webdesign", "van telefoon tot computer"),
+                ("Webbeveiliging", "HTTPS, spam en privacy"), ("Projectplanning", "Agile en Scrum"),
+                ("Onderzoek en rapportage", "helder opgeschreven"), ("Ontwerp voor drukwerk", "posters en flyers")],
+        close="Wil je me eerst persoonlijk leren kennen voordat we samenwerken? Dat snap ik helemaal. {link}, dan maken we kennis.",
+        close_link="Stuur me een bericht",
+        comment="<!-- AANPASSEN: deel je iets liever niet? Pas de tekst aan of haal een blok weg in tools/build.py (ABOUT). -->",
+    ),
+    "en": dict(
+        h2="About me",
+        lead=f"Hi, I'm {NAME}. Under the name {BRAND}, I help businesses with websites, code, planning, research and print design.",
+        blocks=[
+            ("A beginner, and honest about it",
+             ["I've only just started as a freelancer. I don't have a long list of clients yet, but I do have plenty of motivation. I love building things and keeping myself busy. And I'm a perfectionist: I'm only happy when everything is right.",
+              "That means I'm not the fastest. What you do get is someone who pays extra attention, checks everything twice and tells you honestly what is and isn't possible."]),
+            ("PAY", []),
+            ("My story",
+             ["Dutch isn't my first language. When I came to the Netherlands, I first learned the language and then started the regular school curriculum. Right now I'm finishing secondary school and building Klopem alongside it.",
+              "Because of that, I know what it's like to start over somewhere completely new, and how much it matters when someone explains things clearly. That's what I try to do for my clients too."]),
+            ("Who I work for",
+             ["I mainly work for start-ups and small business owners in Eindhoven and the rest of North Brabant. If you've been around a while and simply want a reliable, affordable website without the technical hassle, you're in the right place."]),
+            ("Outside of work",
+             ["I like going to the gym, learning languages and reading up on history. I also love art and music, and I enjoy playing video games."]),
+        ],
+        pay_h="Low price, full effort",
+        pay="As a developer who's just starting out, I keep my prices low on purpose. That doesn't mean I try any less: you always get my full effort. And for a project, you only pay on delivery, once everything works the way we agreed.",
+        skills_h="What I work with",
+        skills=[("HTML and CSS", "structure and styling"), ("JavaScript", "interaction"), ("Python", "automation"),
+                ("Git and GitHub", "version control"), ("Responsive web design", "from phone to computer"),
+                ("Web security", "HTTPS, spam and privacy"), ("Project planning", "Agile and Scrum"),
+                ("Research and reporting", "clearly written"), ("Print design", "posters and flyers")],
+        close="Would you like to get to know me personally before we work together? I completely understand. {link} and we'll get acquainted.",
+        close_link="Send me a message",
+        comment="<!-- EDIT: rather not share something? Change the text or remove a block in tools/build.py (ABOUT). -->",
+    ),
 }
 
 # ---------------------------------------------------------------- HOME
@@ -506,41 +628,26 @@ LANG_TILES = {
 def home(lang):
     s = SERVICES[lang]
     m = MAINT[lang]
+    ids = HOME_IDS[lang]
     if lang == "nl":
         t = dict(
-            title=f"{BRAND} | {NAME}, projectmanager in Noord-Brabant",
+            title=f"{BRAND} | {NAME}, ontwikkelaar in Noord-Brabant",
             desc="Veilige, betaalbare websites, code, projectmanagement, onderzoek en drukwerk voor ondernemers in Eindhoven en Noord-Brabant. Vraag vrijblijvend een offerte aan.",
-            eyebrow=f"{BRAND} · Eindhoven en Noord-Brabant",
-            h1="Niet de snelste. Wel de *zorgvuldigste.*",
-            intro=f"Ik ben <strong>{NAME}</strong>, projectmanager uit Noord-Brabant. Onder de naam {BRAND} bouw ik veilige, betaalbare websites en houd ik projecten overzichtelijk, van eerste idee tot lancering.",
+            h1=["Niet de snelste.", "Wel de zorgvuldigste."],
+            intro=f"Ik ben ontwikkelaar en projectmanager uit Noord-Brabant. Onder de naam {BRAND} bouw ik veilige, betaalbare websites en houd ik projecten overzichtelijk, van eerste idee tot lancering.",
             b1="Vraag een offerte aan", b2="Bekijk mijn diensten",
-            note="Ik reageer zo snel mogelijk, altijd binnen een dag.",
-            art="Zorgvuldig gebouwd<br>in Noord-Brabant",
-            price_label="vanaf, voor een website van 1 pagina",
-            s_eyebrow="Diensten",
             s_h2="Waar ik je mee help",
             s_lead="Zes soorten klussen, één aanpak: eerlijk, zorgvuldig en zonder vakjargon.",
-            s_all="Alle diensten en prijzen",
-            s_list="Overzicht van de diensten",
-            from_="Vanaf", more="Meer informatie",
+            s_list="Diensten",
+            from_="Vanaf", more="Alles over deze dienst", quote="Vraag een offerte aan",
             maint_desc="Een website is nooit helemaal af. Ik houd hem veilig, up-to-date en online, met een pakket dat bij jou past.",
-            per_month="per maand",
-            other=f'Staat jouw klus er niet tussen? <a class="text-link" href="{href(lang, "contact")}">Vraag het gewoon</a>. Als ik het niet goed kan, zeg ik dat eerlijk.',
-            stats_h2="Eerlijk in cijfers",
-            stats=[("24", "uur", "maximaal, tot je antwoord hebt op je bericht", ""),
-                   ("10", "", "klanten tegelijk, zodat iedereen aandacht krijgt", " data-av-max-count"),
-                   ("5", "", "talen waarin je met me kunt praten", "")],
+            maint_more="Bekijk de pakketten",
+            other=f'Staat jouw klus er niet tussen? {text_link("Vraag het gewoon", href(lang, "contact"))}. Als ik het niet goed kan, zeg ik dat eerlijk.',
             l_h2="In jouw taal",
             l_lead="Uitleg in de taal waarin jij je het prettigst voelt. Zo zijn er geen misverstanden.",
-            l_note="Arabisch: spreken en lezen, niet schrijven.",
-            why_h2="Waarom Klopem",
-            why_lead="Eerlijk, zorgvuldig en zonder vakjargon. Dit krijg je als je met mij werkt.",
-            statement="Ik ben net begonnen. Daarom krijgt jouw project al mijn aandacht.",
-            statement_sub="Ik ben perfectionistisch. Ik controleer alles twee keer, ook als dat iets meer tijd kost. Jij krijgt een eerlijke prijs en een resultaat dat klopt.",
-            cards=[("lock", "Veilig vanaf het begin", "Een beveiligde verbinding (HTTPS), zo min mogelijk persoonsgegevens en bescherming tegen spam. Veiligheid is geen extraatje."),
-                   ("talk", "Geen vakjargon", "Je hoeft niets van techniek te weten. Ik leg alles uit in gewone taal en neem de tijd voor je vragen."),
-                   ("NUM", "Alles twee keer gecontroleerd", "Elke pagina, elke tekst en elk formulier test ik minstens twee keer voordat het live gaat."),
-                   ("seats", "Een beperkt aantal klanten", "Ik ben ook student, dus ik neem maar een beperkt aantal klanten tegelijk aan. Hoeveel plek er nu is, zie je bovenaan deze pagina.")],
+            l_hint="Kies een taal om me direct in die taal een bericht te sturen.",
+            l_send="Stuur een bericht",
+            lang_param="taal", form_id="formulier",
             p_h2="Zo werken we samen",
             p_lead="Vijf duidelijke stappen. Je weet altijd waar we staan.",
             steps=[
@@ -550,42 +657,27 @@ def home(lang):
                 ("Lanceren", "Alles wordt grondig getest voordat het live gaat of naar de drukker gaat."),
                 ("Nazorg", "Na de oplevering blijf ik bereikbaar voor vragen, kleine aanpassingen en onderhoud."),
             ],
+            step_word="Stap",
         )
     else:
         t = dict(
-            title=f"{BRAND} | {NAME}, project manager in North Brabant",
+            title=f"{BRAND} | {NAME}, developer in North Brabant",
             desc="Secure, affordable websites, code, project management, research and print design for businesses in Eindhoven and North Brabant. Request a free, no-obligation quote.",
-            eyebrow=f"{BRAND} · Eindhoven and North Brabant",
-            h1="Not the fastest. The most *careful.*",
-            intro=f"I'm <strong>{NAME}</strong>, a project manager from North Brabant in the Netherlands. Under the name {BRAND}, I build secure, affordable websites and keep projects organised, from first idea to launch.",
+            h1=["Not the fastest.", "The most careful."],
+            intro=f"I'm a developer and project manager from North Brabant in the Netherlands. Under the name {BRAND}, I build secure, affordable websites and keep projects organised, from first idea to launch.",
             b1="Request a quote", b2="See my services",
-            note="I reply as fast as I can, always within a day.",
-            art="Carefully built<br>in North Brabant",
-            price_label="from, for a one-page website",
-            s_eyebrow="Services",
             s_h2="What I can help with",
             s_lead="Six kinds of work, one approach: honest, careful and free of jargon.",
-            s_all="All services and prices",
-            s_list="Overview of the services",
-            from_="From", more="More information",
+            s_list="Services",
+            from_="From", more="All about this service", quote="Request a quote",
             maint_desc="A website is never completely finished. I keep it safe, up to date and online, with a plan that suits you.",
-            per_month="per month",
-            other=f'Is your job not on the list? <a class="text-link" href="{href(lang, "contact")}">Just ask</a>. If it\'s not something I do well, I\'ll tell you honestly.',
-            stats_h2="Honest numbers",
-            stats=[("24", "hrs", "at most, until you have an answer to your message", ""),
-                   ("10", "", "clients at a time, so everyone gets attention", " data-av-max-count"),
-                   ("5", "", "languages you can talk to me in", "")],
+            maint_more="See the plans",
+            other=f'Is your job not on the list? {text_link("Just ask", href(lang, "contact"))}. If it\'s not something I do well, I\'ll tell you honestly.',
             l_h2="In your language",
             l_lead="Explanations in the language you're most comfortable with, so nothing gets lost in translation.",
-            l_note="Arabic: speaking and reading, not writing.",
-            why_h2="Why Klopem",
-            why_lead="Honest, careful and free of jargon. Here's what you get when you work with me.",
-            statement="I'm just starting out. That's why your project gets my full attention.",
-            statement_sub="I'm a perfectionist. I check everything twice, even when that takes a little longer. You get a fair price and a result that's right.",
-            cards=[("lock", "Secure from the start", "A secure connection (HTTPS), as little personal data as possible and protection against spam. Security isn't an extra."),
-                   ("talk", "No jargon", "You don't need to know anything about technology. I explain everything in plain language and take time for your questions."),
-                   ("NUM", "Everything checked twice", "I test every page, every text and every form at least twice before it goes live."),
-                   ("seats", "A limited number of clients", "I'm also a student, so I only take on a limited number of clients at a time. You can see how much room there is at the top of this page.")],
+            l_hint="Choose a language to send me a message in it.",
+            l_send="Send a message",
+            lang_param="language", form_id="form",
             p_h2="How we'll work together",
             p_lead="Five clear steps. You always know where things stand.",
             steps=[
@@ -595,188 +687,173 @@ def home(lang):
                 ("Launch", "Everything is tested thoroughly before it goes live or goes to the printer."),
                 ("Aftercare", "After delivery, I stay available for questions, small changes and maintenance."),
             ],
+            step_word="Step",
         )
+    a = ABOUT[lang]
+    contact = href(lang, "contact")
+    svc_param = "dienst" if lang == "nl" else "service"
 
-    # --- the six services for the scrolling showcase
-    showcase = []
-    for x in s[:5]:
-        amount, unit, _ = PRICES[lang][x["value"]]
-        showcase.append(dict(id=x["id"], key=x["value"], title=x["title"], desc=x["desc"], chips=x["items"][:3],
-                             price=f'{t["from_"]} <strong>{amount}</strong> {unit}',
-                             url=href(lang, "services", frag="#" + x["id"])))
-    showcase.append(dict(id=m["id"], key="maintenance", title=m["h2"], desc=t["maint_desc"],
-                         chips=[f'{p["name"]} {p["price"]}' for p in m["plans"]],
-                         price=f'{t["from_"]} <strong>{m["plans"][0]["price"]}</strong> {t["per_month"]}',
-                         url=href(lang, "services", frag="#" + m["id"])))
-    nav_items, cards = [], []
-    for i, c in enumerate(showcase, 1):
+    # --- the six services: numbered list on the left, one open panel on the right
+    tabs, panels = [], []
+    for i, x in enumerate(s[:5] + [None], 1):
         num = f"{i:02d}"
-        nav_items.append(f'            <li><a href="#svc-{c["id"]}"><span class="num">{num}</span><span>{c["title"]}</span></a></li>')
-        chips = "".join(f"<li>{ch}</li>" for ch in c["chips"])
-        cards.append(f"""      <li class="showcase-card spot" id="svc-{c["id"]}" data-showcase-card>
-        <div class="card-top">
-          <span class="card-num">{num}</span>
-          {icon(c["key"], "card-icon")}
-        </div>
-        <h3>{c["title"]}</h3>
-        <p>{c["desc"]}</p>
-        <ul class="card-chips">{chips}</ul>
-        <div class="card-foot">
-          <p class="card-price">{c["price"]}</p>
-          {more(t["more"], c["url"])}
-        </div>
-      </li>""")
-    nav_items = "\n".join(nav_items)
-    cards = "\n".join(cards)
-
-    marquee_items = "".join(f"<li>{c['title']}</li>" for c in showcase)
-    stats = "\n".join(
-        f"""      <li>
-        <p class="stat-num"><span data-count="{n}"{attr}>{n}</span>{(" <small>" + u + "</small>") if u else ""}</p>
-        <p class="stat-label">{label}</p>
-      </li>""" for n, u, label, attr in t["stats"]
-    )
-    langs = "\n".join(
-        f"""      <li class="tile spot">
-        <span class="tile-icon {cls}" aria-hidden="true">{code}</span>
-        <span class="tile-name">{name}</span>
-        <span class="tile-value">{value}</span>
-      </li>""" for code, cls, name, value in LANG_TILES[lang]
-    )
-    why = []
-    for ic, h, p in t["cards"]:
-        if ic == "NUM":
-            why.append(f"""      <li class="bento-card bento-num spot">
-        <p class="stat-num" aria-hidden="true"><span data-count="2">2</span>×</p>
-        <h3>{h}</h3>
-        <p>{p}</p>
-      </li>""")
+        if x is None:  # number 06: maintenance
+            sid, title = m["id"], m["h2"]
+            plans = "\n".join(
+                f'            <li><span>{pl["name"]}</span><span>{pl["price"]} {m["per"]}</span></li>' for pl in m["plans"])
+            content = f"""          <p>{t["maint_desc"]}</p>
+          <ul class="svc-plans">
+{plans}
+          </ul>
+          <div class="svc-actions">
+            {btn(t["quote"], f"{contact}?{svc_param}=maintenance")}
+            {text_link(t["maint_more"], href(lang, "services", frag="#" + m["id"]))}
+          </div>"""
         else:
-            why.append(f"""      <li class="bento-card spot">
-        {icon(ic)}
+            sid, title = x["id"], x["title"]
+            amount, unit, _ = PRICES[lang][x["value"]]
+            items = "\n".join(f"            <li>{it}</li>" for it in x["items"])
+            content = f"""          <p>{x["desc"]}</p>
+          <ul class="svc-items">
+{items}
+          </ul>
+          <p class="svc-price">{t["from_"]} <strong>{amount}</strong> {unit}</p>
+          <div class="svc-actions">
+            {btn(t["quote"], f'{contact}?{svc_param}={x["value"]}')}
+            {text_link(t["more"], href(lang, "services", frag="#" + sid))}
+          </div>"""
+        tabs.append(f'        <li><a class="svc-tab" href="#svc-{sid}" data-tab><span class="svc-num">{num}</span><span class="svc-name">{title}</span></a></li>')
+        panels.append(f"""        <section class="svc-panel" id="svc-{sid}" aria-labelledby="svc-{sid}-title" data-panel>
+          <p class="svc-panel-num" aria-hidden="true">{num}</p>
+          <h3 id="svc-{sid}-title">{title}</h3>
+{content}
+        </section>""")
+    tabs = "\n".join(tabs)
+    panels = "\n".join(panels)
+    drift = "".join(f"<li>{title}</li>" for _, title, _ in service_index(lang))
+
+    # --- Over mij
+    blocks = []
+    for h, paras in a["blocks"]:
+        if h == "PAY":
+            blocks.append(f"""      <div class="pay-note">
+        <h3>{a["pay_h"]}</h3>
+        <p>{a["pay"]}</p>
+      </div>""")
+            continue
+        ps = "\n".join(f"        <p>{p}</p>" for p in paras)
+        blocks.append(f"""      <div class="about-block">
         <h3>{h}</h3>
-        <p>{p}</p>
-      </li>""")
-    why_wide = f"""      <li class="bento-card bento-wide spot">
-        {art_lines("art-why")}
-        <div>
-          <h3>{t["statement"]}</h3>
-          <p>{t["statement_sub"]}</p>
-        </div>
-      </li>"""
-    why = "\n".join([why_wide, why[0], why[1], why[2], why[3]])
-    steps = "\n".join(
-        f"""        <li>
-          <h3>{a}</h3>
-          <p>{b}</p>
-        </li>""" for a, b in t["steps"]
+{ps}
+      </div>""")
+    blocks = "\n".join(blocks)
+    skills = "\n".join(f"          <li><strong>{n}</strong> <span>{d}</span></li>" for n, d in a["skills"])
+    close = a["close"].format(link=text_link(a["close_link"], contact))
+
+    # --- languages
+    langs = "\n".join(
+        f"""      <li>
+        <a class="lang-card" href="{contact}?{t["lang_param"]}={flag}#{t["form_id"]}">
+          <img class="flag" src="{asset(lang, "img/flags/" + flag + ".svg")}" width="44" height="33" alt="" loading="lazy">
+          <span class="lang-code" aria-hidden="true">{code}</span>
+          <span class="lang-name">{name}</span>
+          <span class="lang-native">{native}</span>
+          <span class="visually-hidden">: {t["l_send"]} {phrase}</span>
+        </a>
+      </li>""" for code, flag, name, native, phrase in LANGS[lang]
     )
-    web_price = PRICES[lang]["website"][0].replace("€", "")
+
+    # --- process steps
+    steps = "\n".join(
+        f"""        <li class="step" data-step>
+          <h3 class="step-head"><span class="step-num"><span class="visually-hidden">{t["step_word"]} </span>{n}</span> <span class="step-title">{h}</span></h3>
+          <p>{p}</p>
+        </li>""" for n, (h, p) in enumerate(t["steps"], 1)
+    )
 
     body = f"""
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero-grid">
-    <div>
-      <p class="eyebrow" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>{t["eyebrow"]}</p>
-      <h1 class="hero-title" id="hero-title">{split(t["h1"])}</h1>
-      <p class="hero-intro" data-reveal>{t["intro"]}</p>
-      <div class="btn-row" data-reveal>
-        {btn(t["b1"], href(lang, "contact"))}
-        {btn(t["b2"], href(lang, "services"), "secondary")}
+    <div class="hero-text">
+      <h1 class="hero-title" id="hero-title">{hero_lines(t["h1"])}</h1>
+      <p class="hero-intro">{t["intro"]}</p>
+      <div class="btn-row">
+        {btn(t["b1"], contact)}
+        {btn(t["b2"], "#" + ids["services"], "secondary")}
       </div>
-      <p class="hero-note" data-reveal>{icon("check", "icon-arrow", 16)}{t["note"]}</p>
     </div>
-    <div class="hero-bento" data-reveal-group>
-      <div class="bento-av" data-parallax="-0.035">
-{textwrap.indent(board(lang, compact=True, meta=False), "        ")}
-      </div>
-      <div class="bento-item bento-art spot" data-parallax="0.03">
-        {art_lines("art-hero")}
-        <p>{t["art"]}</p>
-      </div>
-      <div class="bento-item bento-stat spot" data-parallax="0.06">
-        <p class="stat-num">€<span data-count="{web_price}">{web_price}</span></p>
-        <p>{t["price_label"]}</p>
-      </div>
+    <div class="hero-card" data-tilt>
+{textwrap.indent(name_card(lang), "      ")}
     </div>
   </div>
 </section>
 
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <ul>{marquee_items}</ul>
-    <ul>{marquee_items}</ul>
+<div class="drift" aria-hidden="true">
+  <div class="drift-track">
+    <ul>{drift}</ul>
+    <ul>{drift}</ul>
   </div>
 </div>
 
-<section class="section showcase" aria-labelledby="services-title" data-showcase>
-  <div class="container showcase-grid">
-    <div class="showcase-sticky">
-      <p class="eyebrow" data-reveal><span class="eyebrow-dot" aria-hidden="true"></span>{t["s_eyebrow"]}</p>
-      <h2 id="services-title" data-split>{split(t["s_h2"])}</h2>
-      <p class="lead" data-reveal>{t["s_lead"]}</p>
-      <div class="showcase-index" data-reveal>
-        <div class="showcase-progress" aria-hidden="true"><span></span></div>
-        <ol class="showcase-nav" aria-label="{t["s_list"]}">
-{nav_items}
-        </ol>
-      </div>
-      <p data-reveal>{more(t["s_all"], href(lang, "services"))}</p>
+<section class="section" id="{ids["services"]}" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-intro">
+      <h2 id="services-title">{t["s_h2"]}</h2>
+      <p class="lead">{t["s_lead"]}</p>
     </div>
-    <div>
-      <ol class="showcase-cards">
-{cards}
+    <div class="svc" data-tabs>
+      <ol class="svc-list" aria-label="{t["s_list"]}">
+{tabs}
       </ol>
-      <p class="showcase-other" data-reveal>{t["other"]}</p>
+      <div class="svc-panels">
+{panels}
+      </div>
+    </div>
+    <p class="svc-other">{t["other"]}</p>
+  </div>
+</section>
+
+<section class="section about" id="{ids["about"]}" aria-labelledby="about-title">
+  <div class="container about-grid">
+    <div class="about-intro">
+      <h2 id="about-title">{a["h2"]}</h2>
+      <p class="lead">{a["lead"]}</p>
+    </div>
+    <div class="about-body">
+      {a["comment"]}
+{blocks}
+      <div class="about-skills">
+        <h3>{a["skills_h"]}</h3>
+        <ul class="skills">
+{skills}
+        </ul>
+      </div>
+      <p class="about-close">{close}</p>
     </div>
   </div>
 </section>
 
-<section class="section flush-top" aria-labelledby="stats-title">
+<section class="section" id="{ids["langs"]}" aria-labelledby="langs-title">
   <div class="container">
-    <div class="stats">
-      <h2 id="stats-title" data-split>{split(t["stats_h2"])}</h2>
-      <ul class="stats-list" data-reveal-group>
-{stats}
-      </ul>
+    <div class="section-intro">
+      <h2 id="langs-title">{t["l_h2"]}</h2>
+      <p class="lead">{t["l_lead"]}</p>
     </div>
-  </div>
-</section>
-
-<section class="section flush-top" aria-labelledby="langs-title">
-  <div class="container">
-    <div class="split-head">
-      <h2 id="langs-title" data-split>{split(t["l_h2"])}</h2>
-      <p class="lead" data-reveal>{t["l_lead"]}</p>
-    </div>
-    <ul class="tiles" data-reveal-group>
+    <ul class="langs">
 {langs}
     </ul>
-    <p class="tiles-note" data-reveal>{t["l_note"]}</p>
+    <p class="langs-hint">{t["l_hint"]}</p>
   </div>
 </section>
 
-<section class="section flush-top" aria-labelledby="why-title">
+<section class="section" id="{ids["process"]}" aria-labelledby="process-title">
   <div class="container">
-    <div class="split-head">
-      <h2 id="why-title" data-split>{split(t["why_h2"])}</h2>
-      <p class="lead" data-reveal>{t["why_lead"]}</p>
+    <div class="section-intro">
+      <h2 id="process-title">{t["p_h2"]}</h2>
+      <p class="lead">{t["p_lead"]}</p>
     </div>
-    <ul class="bento" data-reveal-group>
-{why}
-    </ul>
-  </div>
-</section>
-
-<section class="section flush-top" aria-labelledby="process-title">
-  <div class="container">
-    <div class="section-head">
-      <h2 id="process-title" data-split>{split(t["p_h2"])}</h2>
-      <p class="lead" data-reveal>{t["p_lead"]}</p>
-    </div>
-    <div class="process" data-process>
-      <div class="process-line" aria-hidden="true"><span></span></div>
-      <ol class="steps" data-reveal-group>
+    <div class="stepper" data-stepper>
+      <ol class="steps">
 {steps}
       </ol>
     </div>
@@ -790,20 +867,20 @@ def home(lang):
 
 FAQ = {
     "nl": [
-        ("Wat kost het?", "Bij elke dienst staat een vanafprijs; een website heb je al vanaf €250. Wat het precies kost, hangt af van wat je nodig hebt. Je krijgt altijd eerst een offerte op maat, zodat je vooraf weet waar je aan toe bent."),
+        ("Wat kost het?", "Bij elke dienst staat een vanafprijs; een website heb je al vanaf €250. Wat het precies kost, hangt af van wat je nodig hebt. Je krijgt altijd eerst een offerte op maat, zodat je vooraf weet waar je aan toe bent. Bij een project betaal je pas bij de oplevering, als alles werkt zoals we hebben afgesproken."),
         ("Hoe lang duurt een project?", "Ik werk zorgvuldig en ik ben ook student, dus ik plan liever ruim dan te krap. Bij de offerte krijg je een realistische planning."),
         ("Ik weet niets van techniek. Is dat een probleem?", "Helemaal niet. Ik leg alles uit in gewone taal. Jij hoeft alleen te vertellen wat je wilt bereiken."),
         ("Hoe zorg je voor een veilige website?", "Veiligheid neem ik vanaf het begin mee: een beveiligde verbinding (HTTPS), niet meer persoonsgegevens verzamelen dan nodig, bescherming tegen spam en regelmatig onderhoud."),
         ("In welke talen kan ik contact opnemen?", "In het Nederlands, Engels, Koerdisch (Kurmancî) of Turks. Arabisch spreek en lees ik ook; mijn Modern Standaard Arabisch (fusha) is beter dan mijn spreektaal."),
-        ("Je zit vol. Kan ik toch boeken?", "Ja. Stuur gewoon een aanvraag, dan kom je op de wachtlijst. Op de homepage zie je hoeveel plek er is en wanneer ik naar verwachting weer kan starten."),
+        ("Je zit vol. Kan ik toch boeken?", "Ja. Stuur gewoon een aanvraag, dan kom je op de wachtlijst. Op de contactpagina en onderaan elke pagina zie je hoeveel plek er is en wanneer ik naar verwachting weer kan starten."),
     ],
     "en": [
-        ("What does it cost?", "Each service shows a starting price; websites start at €250. The exact cost depends on what you need. You always get a tailored quote first, so you know where you stand before anything starts."),
+        ("What does it cost?", "Each service shows a starting price; websites start at €250. The exact cost depends on what you need. You always get a tailored quote first, so you know where you stand before anything starts. For a project, you only pay on delivery, once everything works the way we agreed."),
         ("How long does a project take?", "I work carefully and I'm also a student, so I'd rather plan generously than too tightly. You get a realistic schedule together with the quote."),
         ("I don't know anything about technology. Is that a problem?", "Not at all. I explain everything in plain language. All you need to tell me is what you want to achieve."),
         ("How do you keep a website secure?", "I build security in from the start: a secure connection (HTTPS), collecting no more personal data than needed, spam protection and regular maintenance."),
         ("Which languages can I contact you in?", "Dutch, English, Kurdish (Kurmanji) or Turkish. I also speak and read Arabic; my Modern Standard Arabic (fusha) is better than my spoken dialect."),
-        ("You're fully booked. Can I still book?", "Yes. Just send a request and you'll go on the waiting list. The home page shows how much room there is and when I expect to be able to start again."),
+        ("You're fully booked. Can I still book?", "Yes. Just send a request and you'll go on the waiting list. The contact page and the bottom of every page show how much room there is and when I expect to be able to start again."),
     ],
 }
 
@@ -930,9 +1007,8 @@ def maintenance_section(lang):
         badge = f'\n        <p class="plan-badge">{m["badge"]}</p>' if pl["featured"] else ""
         plus = f'\n        <p class="plan-plus">{pl["plus"]}</p>' if pl["plus"] else ""
         plan_url = f'{contact}?{svc_param}=maintenance&amp;{m["param"]}={pl["slug"]}'
-        plan_btn = (btn(f'{m["choose"]} {pl["name"]}', plan_url) if pl["featured"]
-                    else f'<a class="btn btn-secondary" href="{plan_url}">{m["choose"]} {pl["name"]}</a>')
-        plans.append(f"""      <li class="plan spot{" plan-featured" if pl["featured"] else ""}">{badge}
+        plan_btn = btn(f'{m["choose"]} {pl["name"]}', plan_url, "primary" if pl["featured"] else "secondary")
+        plans.append(f"""      <li class="plan{" plan-featured" if pl["featured"] else ""}">{badge}
         <h3>{pl["name"]}</h3>
         <p class="plan-for">{pl["for_"]}</p>
         {m["price_comment"]}
@@ -946,18 +1022,18 @@ def maintenance_section(lang):
     why = "\n".join(f"        <p>{x}</p>" for x in m["why"])
     pick = "\n".join(f"          <li><span>{a}</span><strong>{b}</strong></li>" for a, b in m["pick"])
     words = "\n".join(f"        <div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in m["words"])
-    return f"""<section class="section section-tint" id="{m["id"]}" aria-labelledby="{m["id"]}-title">
+    return f"""<section class="section section-band" id="{m["id"]}" aria-labelledby="{m["id"]}-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="{m["id"]}-title" data-split>{split(m["h2"])}</h2>
-      <p class="lead" data-reveal>{m["lead"]}</p>
+      <h2 id="{m["id"]}-title">{m["h2"]}</h2>
+      <p class="lead">{m["lead"]}</p>
     </div>
     {m["plan_comment"]}
-    <ul class="plans" data-reveal-group>
+    <ul class="plans">
 {plans}
     </ul>
 
-    <div class="maint-explain" data-reveal>
+    <div class="maint-explain">
       <div>
         <h3>{m["why_h"]}</h3>
 {why}
@@ -970,7 +1046,7 @@ def maintenance_section(lang):
       </div>
     </div>
 
-    <div class="glossary" data-reveal>
+    <div class="glossary">
       <h3>{m["words_h"]}</h3>
       <dl>
 {words}
@@ -1022,12 +1098,10 @@ def services(lang):
                 price += f"""        <p class="service-price-note">{m["note_label"]} <a class="text-link" href="#{m["id"]}">{m["note_link"]}</a></p>
 """
         param = "dienst" if lang == "nl" else "service"
-        cls = "service service-other spot" if other else "service spot"
-        cta = (btn(x["cta"], f'{href(lang, "contact")}?{param}={x["value"]}') if not other
-               else f'<a class="btn btn-secondary" href="{href(lang, "contact")}?{param}={x["value"]}">{x["cta"]}</a>')
-        blocks.append(f"""  <article class="{cls}" id="{x["id"]}" aria-labelledby="{x["id"]}-title" data-reveal>
+        cls = "service service-other" if other else "service"
+        cta = btn(x["cta"], f'{href(lang, "contact")}?{param}={x["value"]}', "secondary" if other else "primary")
+        blocks.append(f"""  <article class="{cls}" id="{x["id"]}" aria-labelledby="{x["id"]}-title">
     <div>
-      {icon(x["value"], "service-icon")}
       <h2 id="{x["id"]}-title">{x["title"]}</h2>
       <p class="service-desc">{x["desc"]}</p>
 {price}    </div>
@@ -1054,9 +1128,9 @@ def services(lang):
 <section class="section" aria-labelledby="faq-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="faq-title" data-split>{split(t["faq_h2"])}</h2>
+      <h2 id="faq-title">{t["faq_h2"]}</h2>
     </div>
-    <div class="faq" data-reveal-group>
+    <div class="faq">
 {faq}
     </div>
   </div>
@@ -1064,291 +1138,6 @@ def services(lang):
 
 """
     return page(lang, "services", t["title"], t["desc"], indent(body))
-
-
-# ---------------------------------------------------------------- WORK
-
-PROJECTS = {
-    "nl": [
-        dict(cat="web", shape="screen", tags=["Website"], title="Website voor een lokale starter",
-             desc="Een overzichtelijke website met contactformulier, geschikt voor telefoon en computer.",
-             role="Ontwerp en bouw", tools="HTML, CSS, JavaScript"),
-        dict(cat="software", shape="code", tags=["Software"], title="Automatisering van administratief werk",
-             desc="Een klein Python-script dat terugkerend administratief werk automatisch afhandelt.",
-             role="Ontwikkeling", tools="Python"),
-        dict(cat="pm", shape="board", tags=["Projectmanagement", "Vertrouwelijke klant"], title="Planning voor een winkelopening",
-             desc="Een overzichtelijke planning met taken, deadlines en wie waarvoor verantwoordelijk is.",
-             role="Projectmanagement", tools="Planning, Scrum-bord"),
-        dict(cat="research", shape="doc", tags=["Onderzoek"], title="Marktonderzoek voor een nieuw idee",
-             desc="Een onderbouwd rapport over doelgroep, concurrenten en kansen.",
-             role="Onderzoek en schrijven", tools="Bronnenonderzoek, rapportage"),
-        dict(cat="design", shape="poster", tags=["Drukwerk"], title="Poster en flyer voor een evenement",
-             desc="Een duidelijk, betaalbaar ontwerp, klaar voor de drukker.",
-             role="Ontwerp", tools="Opmaak voor print"),
-        dict(cat="web pm", shape="screen", tags=["Website", "Projectmanagement"], title="Vernieuwing van een bestaande website",
-             desc="Een verouderde website opnieuw opgezet: sneller, veiliger en beter leesbaar.",
-             role="Projectleiding en bouw", tools="HTML, CSS, GitHub Pages"),
-    ],
-    "en": [
-        dict(cat="web", shape="screen", tags=["Website"], title="Website for a local start-up",
-             desc="A clear website with a contact form that works on phones and computers.",
-             role="Design and build", tools="HTML, CSS, JavaScript"),
-        dict(cat="software", shape="code", tags=["Software"], title="Automating administrative work",
-             desc="A small Python script that handles recurring admin work automatically.",
-             role="Development", tools="Python"),
-        dict(cat="pm", shape="board", tags=["Project management", "Confidential client"], title="Planning a shop opening",
-             desc="A clear schedule with tasks, deadlines and who is responsible for what.",
-             role="Project management", tools="Planning, Scrum board"),
-        dict(cat="research", shape="doc", tags=["Research"], title="Market research for a new idea",
-             desc="A well-supported report on target audience, competitors and opportunities.",
-             role="Research and writing", tools="Desk research, reporting"),
-        dict(cat="design", shape="poster", tags=["Print design"], title="Poster and flyer for an event",
-             desc="A clear, affordable design, ready for the printer.",
-             role="Design", tools="Print layout"),
-        dict(cat="web pm", shape="screen", tags=["Website", "Project management"], title="Refreshing an existing website",
-             desc="An outdated website rebuilt: faster, more secure and easier to read.",
-             role="Project lead and build", tools="HTML, CSS, GitHub Pages"),
-    ],
-}
-
-
-def work(lang):
-    if lang == "nl":
-        t = dict(title=f"Werk | {BRAND}",
-                 desc="Portfolio van Klopem. Nog in opbouw: bekijk voorbeelden van websites, software, projectmanagement, onderzoek en drukwerk.",
-                 h1="Werk",
-                 lead="Mijn portfolio is nog in opbouw. Hieronder zie je voorbeelden van het soort projecten waar ik je mee kan helpen.",
-                 notice_b="Dit zijn voorbeelden, geen echte klantprojecten.",
-                 notice="Zodra ik echte opdrachten heb afgerond, komen die hier te staan. Projecten met een geheimhoudingsafspraak toon ik anoniem.",
-                 filter_label="Filter de voorbeelden",
-                 filters=[("all", "Alles"), ("web", "Websites"), ("software", "Software"), ("pm", "Projectmanagement"),
-                          ("research", "Onderzoek"), ("design", "Drukwerk")],
-                 sample="Voorbeeld", role="Rol", tools="Middelen",
-                 cta_h="Jouw project hier?",
-                 cta_p="Word een van mijn eerste klanten. Je krijgt volle aandacht en een eerlijke prijs.",
-                 cta_b="Vraag een offerte aan",
-                 gh="Benieuwd waar ik nu aan werk? Bekijk mijn profiel op",
-                 sample_comment="<!-- VOORBEELD: vervang door een echt project of verwijder dit hele <li>-blok. Zie README.md -->")
-    else:
-        t = dict(title=f"Work | {BRAND}",
-                 desc="Klopem's portfolio. Still being built: see examples of websites, software, project management, research and print design.",
-                 h1="Work",
-                 lead="My portfolio is still being built. Below are examples of the kinds of projects I can help you with.",
-                 notice_b="These are examples, not real client projects.",
-                 notice="As soon as I finish real projects, they'll appear here. Projects under a non-disclosure agreement are shown anonymously.",
-                 filter_label="Filter the examples",
-                 filters=[("all", "All"), ("web", "Websites"), ("software", "Software"), ("pm", "Project management"),
-                          ("research", "Research"), ("design", "Print design")],
-                 sample="Example", role="Role", tools="Tools",
-                 cta_h="Your project here?",
-                 cta_p="Become one of my first clients. You get my full attention and a fair price.",
-                 cta_b="Request a quote",
-                 gh="Curious what I'm working on now? See my profile on",
-                 sample_comment="<!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->")
-    filters = "\n".join(
-        f'      <button class="filter-btn" type="button" data-filter="{v}" aria-pressed="{"true" if v == "all" else "false"}">{l}</button>'
-        for v, l in t["filters"]
-    )
-    cards = []
-    for p in PROJECTS[lang]:
-        tags = f'<span class="tag tag-sample">{t["sample"]}</span>' + "".join(
-            f'<span class="tag">{x}</span>' for x in p["tags"]
-        )
-        cards.append(f"""    {t["sample_comment"]}
-    <li class="project spot" data-category="{p["cat"]}">
-      <div class="project-thumb" data-shape="{p["shape"]}" aria-hidden="true"></div>
-      <div class="project-body">
-        <div class="project-tags">{tags}</div>
-        <h2>{p["title"]}</h2>
-        <p>{p["desc"]}</p>
-        <dl class="project-meta">
-          <dt>{t["role"]}</dt><dd>{p["role"]}</dd>
-          <dt>{t["tools"]}</dt><dd>{p["tools"]}</dd>
-        </dl>
-      </div>
-    </li>""")
-    cards.append(f"""    <li class="project project-cta spot" data-category="always">
-      <h2>{t["cta_h"]}</h2>
-      <p>{t["cta_p"]}</p>
-      {btn(t["cta_b"], href(lang, "contact"))}
-    </li>""")
-    cards = "\n".join(cards)
-    body = f"""
-{page_head(t["h1"], t["lead"])}
-
-<section class="section flush-top">
-  <div class="container">
-    <div class="notice" role="note" data-reveal>
-      <span class="notice-icon" aria-hidden="true">i</span>
-      <p><strong>{t["notice_b"]}</strong> {t["notice"]}</p>
-    </div>
-
-    <div class="filters" role="group" aria-label="{t["filter_label"]}" data-filters data-reveal>
-{filters}
-    </div>
-    <p class="visually-hidden" aria-live="polite" data-filter-status></p>
-
-    <ul class="project-grid" data-reveal-group>
-{cards}
-    </ul>
-
-    <p class="muted footnote">{t["gh"]} <a class="text-link" href="{GITHUB}" rel="me">GitHub</a>.</p>
-  </div>
-</section>
-"""
-    return page(lang, "work", t["title"], t["desc"], indent(body))
-
-
-# ---------------------------------------------------------------- ABOUT
-
-def about(lang):
-    if lang == "nl":
-        t = dict(
-            title=f"Over mij | {BRAND}",
-            desc=f"Maak kennis met {NAME}, de projectmanager achter Klopem uit Noord-Brabant. Beginner, perfectionist en meertalig.",
-            h1="Over mij",
-            lead=f"Hoi, ik ben {NAME}. Onder de naam {BRAND} help ik ondernemers met websites, code, planning, onderzoek en drukwerk.",
-            prose=f"""<h2>Beginner, en daar ben ik eerlijk over</h2>
-<p>Ik ben net begonnen als freelancer. Ik heb nog geen lange lijst met klanten, maar wel veel motivatie. Ik bouw graag dingen en houd mezelf graag bezig. En ik ben perfectionistisch: ik ben pas tevreden als alles klopt.</p>
-<p>Dat betekent dat ik niet de snelste ben. Wel krijg je iemand die extra goed oplet, alles twee keer controleert en eerlijk zegt wat wel en niet kan.</p>
-<!-- AANPASSEN: deel je dit liever niet? Pas deze alinea's aan of verwijder ze. -->
-<h2>Mijn verhaal</h2>
-<p>Nederlands is niet mijn eerste taal. Toen ik naar Nederland kwam, heb ik eerst de taal geleerd en ben ik daarna aan de gewone schoolroute begonnen. Op dit moment maak ik de middelbare school af en bouw ik ernaast aan {BRAND}.</p>
-<p>Daardoor weet ik hoe het is om ergens helemaal opnieuw te beginnen, en hoe belangrijk het is dat iemand dingen duidelijk uitlegt. Dat probeer ik voor mijn klanten ook te doen.</p>
-<h2>Voor wie ik werk</h2>
-<p>Ik werk vooral voor starters en kleine ondernemers in Eindhoven en de rest van Noord-Brabant. Ook als je al wat langer meegaat en gewoon een betrouwbare, betaalbare website wilt zonder technisch gedoe, ben je bij mij aan het juiste adres.</p>
-<h2>Buiten het werk</h2>
-<p>Ik ga graag naar de sportschool, leer talen en verdiep me in geschiedenis. Verder houd ik van kunst en muziek, en speel ik graag videogames.</p>
-<p>Wil je me eerst persoonlijk leren kennen voordat we samenwerken? Dat snap ik helemaal. <a class="text-link" href="{href(lang, "contact")}">Stuur me een bericht</a>, dan maken we kennis.</p>""",
-            langs_h="Talen",
-            langs=[
-                ("Nederlands", "", ""),
-                ("Engels", '<span lang="en">English</span>', ""),
-                ("Koerdisch", '<span lang="ku">Kurdî (Kurmancî)</span>', ""),
-                ("Turks", '<span lang="tr">Türkçe</span>', ""),
-                ("Arabisch", '<span lang="ar" dir="rtl">العربية</span>',
-                 "Spreken en lezen, niet schrijven. Mijn Modern Standaard Arabisch (fusha) is beter dan mijn spreektaal."),
-            ],
-            langs_lead="Ik praat met je in de taal die jij het prettigst vindt.",
-            skills_h="Vaardigheden",
-            skills_lead="Waar ik mee werk, en waar ik steeds beter in word.",
-            skills_comment="<!-- AANPASSEN: voeg vaardigheden toe of haal ze weg (elk <li>-blok is er een) -->",
-            skills=[("HTML", "HTML", "Structuur van websites"), ("CSS", "CSS", "Vormgeving"),
-                    ("JS", "JavaScript", "Interactie"), ("PY", "Python", "Automatisering"),
-                    ("GIT", "Git en GitHub", "Versiebeheer"), ("@website", "Responsive webdesign", "Van telefoon tot computer"),
-                    ("@lock", "Webbeveiliging (basis)", "HTTPS, spam en privacy"), ("@project-management", "Projectplanning", "Agile en Scrum"),
-                    ("@research", "Onderzoek en rapportage", "Helder opgeschreven"), ("@print-design", "Ontwerp voor drukwerk", "Posters en flyers")],
-            facts_h="In het kort",
-            facts=[("Bedrijfsnaam", BRAND), ("Rol", "Projectmanager"), ("Regio", "Noord-Brabant, Nederland"),
-                   ("Opleiding", "Middelbare school (bezig)")],
-        )
-    else:
-        t = dict(
-            title=f"About | {BRAND}",
-            desc=f"Meet {NAME}, the project manager behind Klopem in North Brabant, the Netherlands. Beginner, perfectionist and multilingual.",
-            h1="About me",
-            lead=f"Hi, I'm {NAME}. Under the name {BRAND}, I help businesses with websites, code, planning, research and print design.",
-            prose=f"""<h2>A beginner, and honest about it</h2>
-<p>I've only just started as a freelancer. I don't have a long list of clients yet, but I do have plenty of motivation. I love building things and keeping myself busy. And I'm a perfectionist: I'm only happy when everything is right.</p>
-<p>That means I'm not the fastest. What you do get is someone who pays extra attention, checks everything twice and tells you honestly what is and isn't possible.</p>
-<!-- EDIT: rather not share this? Change or delete these paragraphs. -->
-<h2>My story</h2>
-<p>Dutch isn't my first language. When I came to the Netherlands, I first learned the language and then started the regular school curriculum. Right now I'm finishing secondary school and building {BRAND} alongside it.</p>
-<p>Because of that, I know what it's like to start over somewhere completely new, and how much it matters when someone explains things clearly. That's what I try to do for my clients too.</p>
-<h2>Who I work for</h2>
-<p>I mainly work for start-ups and small business owners in Eindhoven and the rest of North Brabant. If you've been around a while and simply want a reliable, affordable website without the technical hassle, you're in the right place.</p>
-<h2>Outside of work</h2>
-<p>I like going to the gym, learning languages and reading up on history. I also love art and music, and I enjoy playing video games.</p>
-<p>Would you like to get to know me personally before we work together? I completely understand. <a class="text-link" href="{href(lang, "contact")}">Send me a message</a> and we'll get acquainted.</p>""",
-            langs_h="Languages",
-            langs=[
-                ("Dutch", '<span lang="nl">Nederlands</span>', ""),
-                ("English", "", ""),
-                ("Kurdish", '<span lang="ku">Kurdî (Kurmancî)</span>', ""),
-                ("Turkish", '<span lang="tr">Türkçe</span>', ""),
-                ("Arabic", '<span lang="ar" dir="rtl">العربية</span>',
-                 "Speaking and reading, not writing. My Modern Standard Arabic (fusha) is better than my spoken dialect."),
-            ],
-            langs_lead="I'll talk to you in whichever language suits you best.",
-            skills_h="Skills",
-            skills_lead="What I work with, and keep getting better at.",
-            skills_comment="<!-- EDIT: add or remove skills (each <li> block is one) -->",
-            skills=[("HTML", "HTML", "Structure of websites"), ("CSS", "CSS", "Styling"),
-                    ("JS", "JavaScript", "Interaction"), ("PY", "Python", "Automation"),
-                    ("GIT", "Git and GitHub", "Version control"), ("@website", "Responsive web design", "From phone to computer"),
-                    ("@lock", "Web security (basics)", "HTTPS, spam and privacy"), ("@project-management", "Project planning", "Agile and Scrum"),
-                    ("@research", "Research and reporting", "Clearly written"), ("@print-design", "Print design", "Posters and flyers")],
-            facts_h="At a glance",
-            facts=[("Business name", BRAND), ("Role", "Project manager"), ("Region", "North Brabant, the Netherlands"),
-                   ("Education", "Secondary school (in progress)")],
-        )
-    tile_styles = ["tile-red", "tile-white", "tile-black"]
-    langs = "\n".join(
-        f"""      <li class="tile spot">
-        <span class="tile-icon {cls}" aria-hidden="true">{code}</span>
-        <span class="tile-name">{name}</span>
-        <span class="tile-value">{value}</span>
-      </li>""" for code, cls, name, value in LANG_TILES[lang]
-    )
-    lang_note = " ".join(c for a, b, c in t["langs"] if c)
-    skills = []
-    for n, (mark, name, value) in enumerate(t["skills"]):
-        inner = icon(mark[1:]) if mark.startswith("@") else mark
-        skills.append(f"""      <li class="tile spot">
-        <span class="tile-icon {tile_styles[n % 3]}" aria-hidden="true">{inner}</span>
-        <span class="tile-name">{name}</span>
-        <span class="tile-value">{value}</span>
-      </li>""")
-    skills = "\n".join(skills)
-    facts = "\n".join(
-        f"""          <div><dt>{a}</dt><dd>{b}</dd></div>""" for a, b in t["facts"]
-    )
-    body = f"""
-{page_head(t["h1"], t["lead"])}
-
-<section class="section flush-top">
-  <div class="container about-grid">
-    <div class="prose" data-reveal>
-{textwrap.indent(t["prose"], "      ")}
-    </div>
-    <aside>
-      <div class="fact-card" data-reveal>
-        <h2>{t["facts_h"]}</h2>
-        <dl class="contact-facts">
-{facts}
-        </dl>
-      </div>
-    </aside>
-  </div>
-</section>
-
-<section class="section flush-top" aria-labelledby="langs-title">
-  <div class="container">
-    <div class="split-head">
-      <h2 id="langs-title" data-split>{split(t["langs_h"])}</h2>
-      <p class="lead" data-reveal>{t["langs_lead"]}</p>
-    </div>
-    <ul class="tiles" data-reveal-group>
-{langs}
-    </ul>
-    <p class="tiles-note" data-reveal>{lang_note}</p>
-  </div>
-</section>
-
-<section class="section flush-top" aria-labelledby="skills-title">
-  <div class="container">
-    <div class="split-head">
-      <h2 id="skills-title" data-split>{split(t["skills_h"])}</h2>
-      <p class="lead" data-reveal>{t["skills_lead"]}</p>
-    </div>
-    {t["skills_comment"]}
-    <ul class="tiles" data-reveal-group>
-{skills}
-    </ul>
-  </div>
-</section>
-"""
-    return page(lang, "about", t["title"], t["desc"], indent(body))
 
 
 # ---------------------------------------------------------------- CONTACT
@@ -1360,10 +1149,10 @@ def contact(lang):
             title=f"Contact | {BRAND}",
             desc="Neem contact op met Klopem voor een offerte. Mail of vul het formulier in; je krijgt binnen een dag antwoord.",
             h1="Laten we het over je project hebben.",
-            lead="Vul het formulier in of stuur een e-mail. Ik reageer zo snel mogelijk, altijd binnen een dag.",
+            lead="Vul het formulier in of stuur een e-mail. Vertel wat je nodig hebt, dan denk ik met je mee.",
             email_h="E-mail", copy="Kopieer e-mailadres",
             facts_h="Goed om te weten",
-            facts=[("Reactietijd", "Zo snel mogelijk, altijd binnen een dag"),
+            facts=[
                    ("Talen", 'Nederlands, English, <span lang="ku">Kurdî</span>, <span lang="tr">Türkçe</span>, <span lang="ar" dir="rtl">العربية</span>'),
                    ("Regio", "Noord-Brabant, Nederland. Mijn adres deel ik na het eerste contact."),
                    ("GitHub", f'<a class="text-link" href="{GITHUB}" rel="me">github.com/klopem</a>')],
@@ -1379,7 +1168,7 @@ def contact(lang):
             language="In welke taal wil je contact?", language_ph="Maak een keuze",
             message="Je bericht",
             message_hint="Vertel kort wat je zoekt en wat je al hebt, bijvoorbeeld een logo of een oude website.",
-            submit="Verstuur bericht",
+            submit="Verstuur bericht", form_id="formulier",
             privacy=f'Je gegevens gebruik ik alleen om op je bericht te reageren. Lees meer in de <a href="{href(lang, "privacy")}">privacyverklaring</a>.',
             setup_comment="""<!--
   FORMULIER INSTELLEN (eenmalig, gratis):
@@ -1396,10 +1185,10 @@ def contact(lang):
             title=f"Contact | {BRAND}",
             desc="Contact Klopem for a quote. Email or fill in the form; you'll hear back within a day.",
             h1="Let's talk about your project.",
-            lead="Fill in the form or send an email. I reply as fast as I can, always within a day.",
+            lead="Fill in the form or send an email. Tell me what you need and I'll think along with you.",
             email_h="Email", copy="Copy email address",
             facts_h="Good to know",
-            facts=[("Reply time", "As fast as I can, always within a day"),
+            facts=[
                    ("Languages", '<span lang="nl">Nederlands</span>, English, <span lang="ku">Kurdî</span>, <span lang="tr">Türkçe</span>, <span lang="ar" dir="rtl">العربية</span>'),
                    ("Region", "North Brabant, the Netherlands. I share my address after we first get in touch."),
                    ("GitHub", f'<a class="text-link" href="{GITHUB}" rel="me">github.com/klopem</a>')],
@@ -1415,7 +1204,7 @@ def contact(lang):
             language="Which language would you like to use?", language_ph="Choose an option",
             message="Your message",
             message_hint="Tell me briefly what you're looking for and what you already have, such as a logo or an old website.",
-            submit="Send message",
+            submit="Send message", form_id="form",
             privacy=f'I only use your details to reply to your message. Read more in the <a href="{href(lang, "privacy")}">privacy notice</a>.',
             setup_comment="""<!--
   FORM SETUP (one-time, free):
@@ -1435,14 +1224,15 @@ def contact(lang):
     start_opts = "\n".join(f'            <option value="{v}">{l}</option>' for v, l in t["starts"])
     rtl = ' dir="rtl"'
     lang_opts = "\n".join(
-        f'            <option value="{v}"{rtl if v == "العربية" else ""}>{l}</option>' for v, l in langs
+        f'            <option value="{v}" data-code="{code}"{rtl if v == "العربية" else ""}>{l}</option>'
+        for (v, l), code in zip(langs, ["nl", "en", "ku", "tr", "ar"])
     )
     body = f"""
 {page_head(t["h1"], t["lead"])}
 
 <section class="section flush-top" aria-label="{t["form_h"]}">
   <div class="container contact-grid">
-    <div class="contact-aside" data-reveal-group>
+    <div class="contact-aside">
       <div class="contact-card">
         <h2>{t["email_h"]}</h2>
         <a class="email-big" href="mailto:{EMAIL}">{EMAIL}</a>
@@ -1460,7 +1250,7 @@ def contact(lang):
       </div>
     </div>
 
-    <div class="contact-form-wrap" data-reveal>
+    <div class="contact-form-wrap" id="{t["form_id"]}">
       {textwrap.indent(t["setup_comment"], "      ").lstrip()}
       <form class="form" action="https://api.web3forms.com/submit" method="POST" data-contact-form data-email="{EMAIL}" aria-labelledby="form-title">
         <input type="hidden" name="access_key" value="{ACCESS_KEY}">
@@ -1529,7 +1319,7 @@ def contact(lang):
 
         <div class="form-foot">
           <p class="form-status" data-form-status role="status" aria-live="polite" tabindex="-1"></p>
-          <button class="btn btn-primary" type="submit"><span data-submit-label>{t["submit"]}</span><span class="btn-icon" aria-hidden="true">{ARROW}</span></button>
+          <button class="btn btn-primary" type="submit"><span data-submit-label>{t["submit"]}</span></button>
           <p class="form-privacy">{t["privacy"]}</p>
         </div>
       </form>
@@ -1609,7 +1399,7 @@ def privacy(lang):
 {page_head(h1, lead)}
 
 <section class="section flush-top">
-  <div class="container legal" data-reveal>
+  <div class="container legal">
 {textwrap.indent(content, "    ")}
   </div>
 </section>
@@ -1624,39 +1414,31 @@ def privacy(lang):
 # stylesheet would break. Its security policy allows exactly these two by fingerprint,
 # which is worked out below, so edit them here and run the generator again.
 STYLE_404 = """
-    :root { --bg:#0b0b0c; --surface:#141416; --ink:#f5f5f7; --soft:#a6a6ab; --line:#26262a; --red:#c8102e; --red-hover:#e01b3c; }
+    :root { --bg:#15110e; --ink:#f2ebdf; --soft:#b8ad9e; --line:#3a3129; --wine:#7a1d2c; --wine-hover:#8f2536; --strong:#8a7f72; }
     * { box-sizing: border-box; }
     body { margin:0; min-height:100vh; display:grid; place-items:center; padding:2rem 1.25rem;
-      background:var(--bg); color:var(--ink); font-size:1.125rem; line-height:1.6;
-      font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, Arial, sans-serif; }
-    body::before { content:""; position:fixed; inset:-20% -10% auto; height:70vh; pointer-events:none;
-      background:radial-gradient(50% 60% at 50% 0%, rgb(200 16 46 / .28), transparent 70%); }
-    main { position:relative; width:100%; max-width:42rem; }
-    .mark { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:50%;
-      background:var(--red); color:#fff; font-weight:800; font-size:.85rem; letter-spacing:.02em; }
-    .code { display:block; margin-top:1.5rem; font-size:clamp(5rem, 3rem + 12vw, 9.5rem); font-weight:800;
-      line-height:.9; letter-spacing:-.06em; color:var(--red); }
-    h1 { margin:1.25rem 0 0; font-size:clamp(2rem, 1.4rem + 2.6vw, 3.25rem); line-height:1.05; letter-spacing:-.035em; }
+      background:var(--bg); color:var(--ink); font-size:1.125rem; line-height:1.65;
+      font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    main { width:100%; max-width:40rem; }
+    .code { display:block; font-family:Georgia, "Times New Roman", serif; font-size:clamp(5rem, 3rem + 10vw, 8.5rem);
+      line-height:1; letter-spacing:-.04em; color:var(--soft); }
+    h1 { margin:1.5rem 0 0; font-family:Georgia, "Times New Roman", serif; font-weight:400;
+      font-size:clamp(2rem, 1.4rem + 2.4vw, 3rem); line-height:1.1; letter-spacing:-.02em; }
     p { margin:1rem 0 0; color:var(--soft); }
-    .en { margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--line); }
-    .en h2 { margin:0; font-size:1.375rem; letter-spacing:-.015em; color:var(--ink); }
-    .btns { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2rem; }
-    a.btn { display:inline-flex; align-items:center; gap:.9rem; min-height:52px; padding:.45rem .45rem .45rem 1.5rem;
-      border-radius:999px; font-weight:600; text-decoration:none; background:var(--red); color:#fff;
-      box-shadow:0 10px 30px -10px rgb(200 16 46 / .7); transition:background-color .25s ease; }
-    a.btn:hover { background:var(--red-hover); }
-    a.btn svg { box-sizing:content-box; width:16px; height:16px; padding:12px; border-radius:50%; background:var(--ink);
-      color:var(--red); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
-    a.btn:hover svg { transform:rotate(-45deg); }
-    a.btn.alt { padding:.8rem 1.6rem; background:transparent; color:var(--ink); border:1.5px solid #6b6b72; box-shadow:none; }
+    .en { margin-top:2.25rem; padding-top:1.75rem; border-top:1px solid var(--line); }
+    .en h2 { margin:0; font-family:Georgia, "Times New Roman", serif; font-weight:400; font-size:1.5rem; color:var(--ink); }
+    .btns { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2.25rem; }
+    a.btn { display:inline-flex; align-items:center; min-height:50px; padding:.8rem 1.6rem; border-radius:999px;
+      font-weight:500; text-decoration:none; background:var(--wine); color:var(--ink); transition:background-color .25s ease; }
+    a.btn:hover { background:var(--wine-hover); }
+    a.btn.alt { background:transparent; border:1px solid var(--strong); }
     a.btn.alt:hover { border-color:var(--ink); }
-    a:focus-visible { outline:3px solid var(--red); outline-offset:3px; }
+    a:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
     @media (prefers-reduced-motion: no-preference) {
-      main > * { animation:rise .8s cubic-bezier(.2,.8,.2,1) both; }
-      main > :nth-child(2) { animation-delay:.08s; } main > :nth-child(3) { animation-delay:.16s; }
-      main > :nth-child(4) { animation-delay:.24s; } main > :nth-child(5) { animation-delay:.32s; }
-      main > :nth-child(6) { animation-delay:.4s; }
-      @keyframes rise { from { opacity:0; transform:translateY(24px); } }
+      main > * { animation:rise .9s cubic-bezier(.2,.7,.1,1) both; }
+      main > :nth-child(2) { animation-delay:.06s; } main > :nth-child(3) { animation-delay:.12s; }
+      main > :nth-child(4) { animation-delay:.18s; } main > :nth-child(5) { animation-delay:.24s; }
+      @keyframes rise { from { opacity:0; transform:translateY(16px); } }
     }
   """
 SCRIPT_404 = """
@@ -1697,12 +1479,11 @@ def not_found():
   <title>Pagina niet gevonden | {BRAND}</title>
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0b0c">
+  <meta name="theme-color" content="#15110e">
   <style>{STYLE_404}</style>
 </head>
 <body>
   <main>
-    <span class="mark" aria-hidden="true">{INITIALS}</span>
     <span class="code" aria-hidden="true">404</span>
     <h1>Deze pagina bestaat niet (meer).</h1>
     <p>Misschien is de link verouderd of zit er een typfout in het adres. Geen zorgen: via de homepage vind je alles terug.</p>
@@ -1711,7 +1492,7 @@ def not_found():
       <p>The link may be outdated, or there may be a typo in the address. Head to the home page to find your way.</p>
     </div>
     <div class="btns">
-      <a class="btn" href="/" data-home>Naar de homepage{ARROW}</a>
+      <a class="btn" href="/" data-home>Naar de homepage</a>
       <a class="btn alt" href="/en/index.html" data-home="en/index.html" lang="en">Go to the home page</a>
     </div>
   </main>
@@ -1723,7 +1504,32 @@ def not_found():
 
 # ---------------------------------------------------------------- write
 
-BUILDERS = {"home": home, "services": services, "work": work, "about": about, "contact": contact, "privacy": privacy}
+def redirect_page(path, lang, page_key, frag):
+    """A tiny page at an old address that sends visitors on to the new place."""
+    here_en = path.startswith("en/")
+    target = href("en" if here_en else "nl", page_key, to_lang=lang, frag=frag)
+    text = ("Deze pagina is verplaatst naar" if lang == "nl" else "This page has moved to")
+    return f"""<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <!-- Old address: sends visitors on to the new place. Generated by tools/build.py. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="refresh" content="0; url={target}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="{SITE_URL}{PAGES[page_key][lang]}{frag}">
+  <title>{BRAND}</title>
+</head>
+<body>
+  <p>{text} <a href="{target}">{target}</a>.</p>
+</body>
+</html>
+"""
+
+
+BUILDERS = {"home": home, "services": services, "contact": contact, "privacy": privacy}
 
 for key, fn in BUILDERS.items():
     for lang in ("nl", "en"):
@@ -1732,6 +1538,11 @@ for key, fn in BUILDERS.items():
         with open(path, "w", encoding="utf-8") as f:
             f.write(fn(lang))
         print("wrote", PAGES[key][lang])
+
+for old_path, (lang, page_key, frag) in REDIRECTS.items():
+    with open(os.path.join(OUT, old_path), "w", encoding="utf-8") as f:
+        f.write(redirect_page(old_path, lang, page_key, frag))
+    print("wrote", old_path, "(sends on to", PAGES[page_key][lang] + frag + ")")
 
 with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as f:
     f.write(not_found())
