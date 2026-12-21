@@ -38,6 +38,8 @@
       openMail: "open een e-mail met je bericht",
       mailSubject: "Aanvraag via de website",
       detail: "Melding van de verzendservice: ",
+      plans: { basic: "Basis", standard: "Standaard", complete: "Compleet" },
+      planMessage: "Ik heb interesse in het onderhoudspakket {plan}. Mijn website is: ",
       copied: "Gekopieerd!",
       copyFailed: "Kopiëren lukte niet. Selecteer het adres en kopieer het zelf.",
       shown: "{n} getoond",
@@ -66,6 +68,8 @@
       openMail: "open an email with your message",
       mailSubject: "Enquiry via the website",
       detail: "Message from the sending service: ",
+      plans: { basic: "Basic", standard: "Standard", complete: "Complete" },
+      planMessage: "I'm interested in the {plan} maintenance plan. My website is: ",
       copied: "Copied!",
       copyFailed: "Copying didn't work. Select the address and copy it yourself.",
       shown: "{n} shown",
@@ -243,6 +247,13 @@
     var serviceSelect = form.querySelector("[name=service]");
     if (wanted && serviceSelect && serviceSelect.querySelector('option[value="' + CSS.escape(wanted) + '"]')) {
       serviceSelect.value = wanted;
+    }
+
+    // Coming from a maintenance plan button, e.g. contact.html?dienst=maintenance&pakket=standard
+    var plan = params.get("pakket") || params.get("plan");
+    var messageField = form.querySelector("[name=message]");
+    if (plan && T.plans.hasOwnProperty(plan) && messageField && !messageField.value) {
+      messageField.value = fill(T.planMessage, { plan: T.plans[plan] });
     }
 
     if (availability) {

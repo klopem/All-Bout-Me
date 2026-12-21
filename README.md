@@ -105,7 +105,8 @@ Each Dutch page has an English twin in the `en/` folder. **Change both** when yo
 | What | Where |
 |---|---|
 | Email address | Appears on every page. Use "find and replace" for `klopemserok@gmail.com` in all `.html` files |
-| Minimum prices per service | `diensten.html` and `en/services.html`: replace "Prijs: op aanvraag" / "Price: on request", e.g. with `Vanaf €150` |
+| Starting prices per service | `diensten.html` and `en/services.html`: the number in `<strong>€20</strong>` next to "Vanaf" / "From". The website price (€20) is yours; the others are **example prices**, marked `VOORBEELDPRIJS` / `EXAMPLE PRICE` |
+| Maintenance plans (Basis, Standaard, Compleet) | Same pages, section "Onderhoud en beveiliging" / "Maintenance and security". The monthly prices (€5, €10, €20) are **examples**; what each plan includes can also be changed |
 | Services and their bullet points | `diensten.html` and `en/services.html`; short versions on `index.html` and `en/index.html` |
 | Your story, skills, education | `over-mij.html` and `en/about.html` |
 | Portfolio | `werk.html` and `en/work.html` (see below) |
