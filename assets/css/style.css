@@ -995,6 +995,7 @@ a:hover {
 .service-list {
   display: grid;
   gap: 1.25rem;
+  margin-bottom: var(--section);
 }
 
 .service {
@@ -1017,16 +1018,199 @@ a:hover {
 }
 
 .service-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
   margin-top: 1.5rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: var(--r-pill);
+}
+
+.service-price span {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.service-price strong {
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-price-note {
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* ---------- Maintenance plans ---------- */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  border-radius: var(--r-xl);
   background: var(--bg);
   border: 1px solid var(--line);
-  font-size: var(--step--1);
+}
+
+.plan-featured {
+  border: 2px solid var(--accent);
+}
+
+/* Sits on the card's top edge, so all plan titles line up */
+.plan-badge {
+  position: absolute;
+  top: 0;
+  left: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  transform: translateY(-50%);
+  padding: 0.25rem 0.85rem;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.95rem;
   font-weight: 600;
+}
+
+.plans {
+  padding-top: 0.9rem;
+}
+
+.plan h3 {
+  font-size: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+.plan-for {
+  color: var(--ink-soft);
+}
+
+.plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.plan-price strong {
+  font-size: clamp(2.5rem, 2rem + 1.5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-price span {
+  color: var(--ink-soft);
+}
+
+.plan-plus {
+  font-weight: 600;
+}
+
+.plan .check-list {
+  margin-bottom: 0.5rem;
+}
+
+.plan .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.maint-explain {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 1.5rem + 2vw, 4rem);
+  margin-top: clamp(3rem, 2.5rem + 2vw, 4.5rem);
+}
+
+.maint-explain h3 {
+  margin-bottom: 0.9rem;
+}
+
+.maint-explain p {
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
+
+.maint-explain p + p {
+  margin-top: 0.9rem;
+}
+
+.plan-picker {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-picker li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.plan-picker li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-picker strong {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.glossary {
+  margin-top: clamp(3rem, 2.5rem + 2vw, 4.5rem);
+  padding: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+  border-radius: var(--r-xl);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.glossary h3 {
+  margin-bottom: 1.5rem;
+}
+
+.glossary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.5rem 2.5rem;
+  margin: 0;
+}
+
+.glossary dt {
+  font-weight: 650;
+  margin-bottom: 0.3rem;
+}
+
+.glossary dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 960px) {
+  .plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .maint-explain {
+    grid-template-columns: 1fr;
+  }
 }
 
 .service-body {
