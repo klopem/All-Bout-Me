@@ -3,6 +3,7 @@
    --------------------------------------------------------------------------
    You normally don't need to edit this file.
      - Availability numbers:  assets/js/availability.js
+     - Footer settings:       assets/js/footer-config.js
      - Contact form settings: the <form> in contact.html and en/contact.html
    Every feature here is optional: without JavaScript the site still works
    (the menu shows as links, the form posts directly, the email link works).
@@ -93,6 +94,41 @@
     }
   }
 
+  // Builds a heading whose words slide up one by one (same HTML as tools/build.py).
+  // *Stars* around words make them red.
+  function setSplitText(el, text) {
+    if (!el) return;
+    el.textContent = "";
+    var plain = document.createElement("span");
+    plain.className = "visually-hidden";
+    plain.textContent = text.replace(/\*/g, "");
+    var wrap = document.createElement("span");
+    wrap.className = "split";
+    wrap.setAttribute("aria-hidden", "true");
+    var accent = false;
+    var count = 0;
+    text.split(/\s+/).forEach(function (word) {
+      if (word.charAt(0) === "*") {
+        accent = true;
+        word = word.slice(1);
+      }
+      var end = word.slice(-1) === "*";
+      if (end) word = word.slice(0, -1);
+      if (word) {
+        var w = document.createElement("span");
+        w.className = "w" + (accent ? " accent" : "");
+        var inner = document.createElement("span");
+        inner.textContent = word;
+        w.appendChild(inner);
+        if (count++) wrap.appendChild(document.createTextNode(" "));
+        wrap.appendChild(w);
+      }
+      if (end) accent = false;
+    });
+    el.appendChild(plain);
+    el.appendChild(wrap);
+  }
+
   /* ---------- Sticky header border ---------- */
   var header = document.querySelector(".site-header");
   if (header) {
@@ -152,6 +188,12 @@
     else statusText = T.status.full + (next ? fill(T.status.fullNext, { date: next }) : T.status.fullUnknown);
 
     availability = { max: max, active: active, free: free, state: state, next: next };
+
+    // "10 clients at a time" in the numbers row follows maxClients.
+    document.querySelectorAll("[data-av-max-count]").forEach(function (el) {
+      el.setAttribute("data-count", max);
+      el.textContent = max;
+    });
 
     document.querySelectorAll("[data-availability]").forEach(function (board) {
       var set = function (sel, text) {
@@ -241,7 +283,8 @@
     var fallbackEmail = form.getAttribute("data-email") || "";
     var statusBox = form.querySelector("[data-form-status]");
     var submitBtn = form.querySelector("[type=submit]");
-    var submitText = submitBtn ? submitBtn.textContent : "";
+    var submitLabel = submitBtn ? submitBtn.querySelector("[data-submit-label]") || submitBtn : null;
+    var submitText = submitLabel ? submitLabel.textContent : "";
     var avField = form.querySelector("[name=availability]");
     var waitlist = form.querySelector("[data-av-waitlist]");
 
@@ -391,7 +434,7 @@
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = T.sending;
+      submitLabel.textContent = T.sending;
 
       // Sent as ordinary form data with no custom headers, so the browser
       // doesn't need an extra permission check (a "preflight") first.
@@ -429,9 +472,235 @@
         })
         .then(function () {
           submitBtn.disabled = false;
-          submitBtn.textContent = submitText;
+          submitLabel.textContent = submitText;
         });
     });
+  }
+
+  /* ---------- Footer settings (assets/js/footer-config.js) ---------- */
+  var footerCfg = window.KLOPEM_FOOTER;
+  var footerEl = document.querySelector("[data-footer]");
+  if (footerEl && footerCfg && typeof footerCfg === "object") {
+    var onOff = function (value, standard) {
+      return typeof value === "boolean" ? value : standard;
+    };
+    var showPart = function (name, on) {
+      var el = footerEl.querySelector('[data-footer-part="' + name + '"]');
+      if (el) el.hidden = !on;
+    };
+    var contactOn = onOff(footerCfg.contactBlock, true);
+    var availabilityOn = onOff(footerCfg.availability, true);
+    // The contact page already shows both, so the footer repeats them only when asked.
+    if (document.body.getAttribute("data-page") === "contact" && !onOff(footerCfg.contactBlockOnContactPage, false)) {
+      contactOn = false;
+      availabilityOn = false;
+    }
+    showPart("contact", contactOn);
+    showPart("availability", availabilityOn);
+    var footerTop = footerEl.querySelector("[data-footer-top]");
+    if (footerTop) footerTop.hidden = !(contactOn || availabilityOn);
+    showPart("links", onOff(footerCfg.links, true));
+    showPart("legal", onOff(footerCfg.legal, false));
+    if (footerCfg.layout === "wide" || footerCfg.layout === "centered") {
+      footerEl.setAttribute("data-layout", footerCfg.layout);
+    }
+
+    var texts = footerCfg.texts && footerCfg.texts[lang];
+    var textOf = function (key) {
+      return texts && typeof texts[key] === "string" ? texts[key].trim() : "";
+    };
+    if (textOf("title")) setSplitText(footerEl.querySelector("[data-footer-title]"), textOf("title"));
+    var footText = footerEl.querySelector("[data-footer-text]");
+    if (footText && textOf("text")) footText.textContent = textOf("text");
+    var footButton = footerEl.querySelector("[data-footer-button]");
+    if (footButton && textOf("button")) footButton.textContent = textOf("button");
+
+    var kvk = String(footerCfg.kvkNumber || "").replace(/\s+/g, "");
+    var kvkWrap = footerEl.querySelector("[data-footer-kvk]");
+    var kvkNumber = footerEl.querySelector("[data-footer-kvk-number]");
+    if (/^\d{8}$/.test(kvk) && kvkWrap && kvkNumber) {
+      kvkNumber.textContent = kvk;
+      kvkWrap.hidden = false;
+    }
+
+    var extraList = footerEl.querySelector("[data-footer-extra]");
+    if (extraList && Array.isArray(footerCfg.extraLinks)) {
+      footerCfg.extraLinks.forEach(function (link) {
+        if (!link || typeof link.label !== "string" || typeof link.url !== "string") return;
+        var url = link.url.trim();
+        // Only normal web, email and phone links: never scripts.
+        if (!/^(https:\/\/|mailto:|tel:)/i.test(url)) return;
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = url;
+        a.textContent = link.label;
+        if (/^https:/i.test(url)) a.rel = "noopener";
+        li.appendChild(a);
+        extraList.appendChild(li);
+      });
+    }
+  }
+
+  /* ---------- Mouse spotlight on cards (computers only) ---------- */
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.addEventListener(
+      "pointermove",
+      function (e) {
+        var card = e.target && e.target.closest ? e.target.closest(".spot") : null;
+        if (!card) return;
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", Math.round(e.clientX - r.left) + "px");
+        card.style.setProperty("--my", Math.round(e.clientY - r.top) + "px");
+      },
+      { passive: true }
+    );
+  }
+
+  /* ---------- Motion ----------
+     The small script in each page's <head> adds "motion" to <html> when
+     animations may run (no "reduce motion" setting, modern browser). If this
+     file doesn't load, that script removes it again after 3 seconds, so no
+     text can stay hidden. */
+  var root = document.documentElement;
+  if (root.classList.contains("motion")) {
+    if (!("IntersectionObserver" in window) || !window.requestAnimationFrame) {
+      root.classList.remove("motion");
+    } else {
+      window.KLOPEM_MOTION = true;
+      setupMotion();
+    }
+  }
+
+  function setupMotion() {
+    // Numbers that count up from 0
+    var countUp = function (el) {
+      var target = parseInt(el.getAttribute("data-count"), 10);
+      if (!(target > 0)) return;
+      var duration = Math.min(1700, 700 + target * 4);
+      var start = null;
+      el.textContent = "0";
+      var step = function (now) {
+        if (start === null) start = now;
+        var p = Math.min((now - start) / duration, 1);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    // Slide and fade in when scrolled into view (once)
+    var revealObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          revealObserver.unobserve(entry.target);
+          entry.target.querySelectorAll("[data-count]").forEach(countUp);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0 }
+    );
+    document.querySelectorAll("[data-reveal], [data-reveal-group], [data-split]").forEach(function (el) {
+      revealObserver.observe(el);
+    });
+
+    // Work that follows the scroll position, only while that part is on screen
+    var tasks = [];
+    var ticking = false;
+    var runTasks = function () {
+      ticking = false;
+      tasks.forEach(function (task) {
+        if (task.on) task.fn();
+      });
+    };
+    var schedule = function () {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(runTasks);
+      }
+    };
+    var onScreen = function (el, fn) {
+      var task = { fn: fn, on: false };
+      tasks.push(task);
+      new IntersectionObserver(
+        function (entries) {
+          task.on = entries[0].isIntersecting;
+          if (task.on) schedule();
+        },
+        { rootMargin: "25% 0px 25% 0px" }
+      ).observe(el);
+      fn();
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    var clamp = function (v) {
+      return v < 0 ? 0 : v > 1 ? 1 : v;
+    };
+
+    // Services showcase: the card nearest the middle of the screen is "in focus"
+    var showcase = document.querySelector("[data-showcase]");
+    if (showcase) {
+      var cards = showcase.querySelectorAll("[data-showcase-card]");
+      var navItems = showcase.querySelectorAll(".showcase-nav li");
+      var cardList = showcase.querySelector(".showcase-cards");
+      var activeCard = -1;
+      onScreen(showcase, function () {
+        var vh = window.innerHeight;
+        var middle = vh / 2;
+        var best = 0;
+        var bestFocus = -1;
+        cards.forEach(function (card, i) {
+          var r = card.getBoundingClientRect();
+          var focus = 1 - clamp(Math.abs(r.top + r.height / 2 - middle) / (vh * 0.7));
+          card.style.setProperty("--f", focus.toFixed(3));
+          if (focus > bestFocus) {
+            bestFocus = focus;
+            best = i;
+          }
+        });
+        if (best !== activeCard) {
+          navItems.forEach(function (li, i) {
+            li.classList.toggle("is-active", i === best);
+          });
+          activeCard = best;
+        }
+        if (cardList) {
+          var lr = cardList.getBoundingClientRect();
+          showcase.style.setProperty("--p", clamp((middle - lr.top) / lr.height).toFixed(3));
+        }
+      });
+    }
+
+    // Process: the line fills in and each step lights up as you scroll
+    var process = document.querySelector("[data-process]");
+    if (process) {
+      var steps = process.querySelectorAll(".steps li");
+      onScreen(process, function () {
+        // Fills while the top of the steps moves from 85% to 30% of the screen height.
+        var vh = window.innerHeight;
+        var r = process.getBoundingClientRect();
+        var p = clamp((vh * 0.85 - r.top) / (vh * 0.55));
+        process.style.setProperty("--p", p.toFixed(3));
+        var last = steps.length - 1;
+        steps.forEach(function (li, i) {
+          li.classList.toggle("is-lit", p >= (last > 0 ? i / last : 0) - 0.001);
+        });
+      });
+    }
+
+    // Cards in the hero move at slightly different speeds (wide screens only)
+    var floating = document.querySelectorAll("[data-parallax]");
+    if (floating.length) {
+      var wide = window.matchMedia("(min-width: 921px)");
+      var hero = floating[0].closest("section") || document.body;
+      onScreen(hero, function () {
+        var y = window.scrollY || window.pageYOffset || 0;
+        floating.forEach(function (el) {
+          var speed = wide.matches ? parseFloat(el.getAttribute("data-parallax")) || 0 : 0;
+          el.style.transform = speed ? "translate3d(0," + (y * speed).toFixed(1) + "px,0)" : "";
+        });
+      });
+    }
   }
 
   /* ---------- Footer year ---------- */

@@ -4,15 +4,14 @@
   <meta charset="utf-8">
   <!-- Security policy: only lets this page load files from this site and send the form to Web3Forms.
        Adding an outside service later (e.g. visitor statistics)? Add its address here on every page. See README.md. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pNs1wh7FPb/DdrryrZpnSF6w5yXGbfC5nKE0KQfgX/w='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Services | Klopem</title>
   <meta name="description" content="Websites, code and software, project management, research and documents, posters and flyers. Affordable and careful, for businesses in North Brabant.">
   <meta name="author" content="Mohamad Nour Hammadeh">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Klopem">
   <meta property="og:title" content="Services | Klopem">
@@ -26,47 +25,51 @@
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>(function(d){d.classList.add("js");if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window){d.classList.add("motion");setTimeout(function(){if(!window.KLOPEM_MOTION)d.classList.remove("motion")},3000)}})(document.documentElement);</script>
   <script src="../assets/js/availability.js" defer></script>
+  <script src="../assets/js/footer-config.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
 </head>
-<body>
+<body data-page="services">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
-        <span class="brand-mark" aria-hidden="true">MNH</span>
-        <span>Klopem</span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-icon" aria-hidden="true"></span>
-        <span>Menu</span>
-      </button>
-      <nav class="site-nav" id="site-nav" aria-label="Main menu">
-        <ul class="nav-list">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="services.html" aria-current="page">Services</a></li>
-          <li><a href="work.html">Work</a></li>
-          <li><a href="about.html">About</a></li>
-          <li class="nav-lang"><a href="../diensten.html" hreflang="nl" lang="nl" title="Naar de Nederlandse versie">Nederlands</a></li>
-          <li class="nav-cta"><a href="contact.html">Contact</a></li>
-        </ul>
-      </nav>
+    <div class="container">
+      <div class="header-bar">
+        <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
+          <span class="brand-mark" aria-hidden="true">MNH</span>
+          <span>Klopem</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span>Menu</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main menu">
+          <ul class="nav-list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html" aria-current="page">Services</a></li>
+            <li><a href="work.html">Work</a></li>
+            <li><a href="about.html">About</a></li>
+            <li class="nav-lang"><a href="../diensten.html" hreflang="nl" lang="nl" title="Naar de Nederlandse versie">Nederlands</a></li>
+            <li class="nav-cta"><a href="contact.html"><span>Contact</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          </ul>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <section class="page-head" aria-labelledby="page-title">
       <div class="container">
-        <h1 id="page-title">Services</h1>
-        <p class="lead">From websites to flyers: here's what I can help you with. Every job gets the same care, big or small. Each service shows a starting price, and you always get a tailored quote first.</p>
+        <h1 id="page-title" data-split><span class="visually-hidden">Services</span><span class="split" aria-hidden="true"><span class="w"><span>Services</span></span></span></h1>
+        <p class="lead" data-reveal>From websites to flyers: here's what I can help you with. Every job gets the same care, big or small. Each service shows a starting price, and you always get a tailored quote first.</p>
       </div>
     </section>
 
     <div class="container service-list">
-      <article class="service" id="websites" aria-labelledby="websites-title">
+      <article class="service spot" id="websites" aria-labelledby="websites-title" data-reveal>
         <div>
+          <svg class="service-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="5"/><path d="M5 17h38"/><path d="M10 13h.01M14 13h.01M18 13h.01"/><path d="M12 25h14M12 31h22"/></svg>
           <h2 id="websites-title">Websites</h2>
           <p class="service-desc">A website that looks polished, loads fast and works well on every phone, tablet and computer. Built with security and maintenance in mind, so it keeps serving you for years.</p>
             <!-- EDIT: your minimum price -->
@@ -82,11 +85,12 @@
               <li>Redesigning an existing website</li>
               <li>Security and maintenance: HTTPS, updates and backups</li>
             </ul>
-            <div><a class="btn btn-primary" href="contact.html?service=website">Get a quote for a website</a></div>
+            <div><a class="btn btn-primary" href="contact.html?service=website"><span>Get a quote for a website</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
         </div>
       </article>
-      <article class="service" id="software" aria-labelledby="software-title">
+      <article class="service spot" id="software" aria-labelledby="software-title" data-reveal>
         <div>
+          <svg class="service-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 15 8 24l9 9M31 15l9 9-9 9M27 11l-6 26"/></svg>
           <h2 id="software-title">Code and software</h2>
           <p class="service-desc">Do you repeat the same steps on your computer every week? Or need a small program that does exactly what you need? I'll write it for you.</p>
             <!-- EXAMPLE PRICE: replace with your real minimum price -->
@@ -99,11 +103,12 @@
               <li>Small web apps and tools</li>
               <li>Automating recurring tasks</li>
             </ul>
-            <div><a class="btn btn-primary" href="contact.html?service=software">Get a quote for software</a></div>
+            <div><a class="btn btn-primary" href="contact.html?service=software"><span>Get a quote for software</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
         </div>
       </article>
-      <article class="service" id="project-management" aria-labelledby="project-management-title">
+      <article class="service spot" id="project-management" aria-labelledby="project-management-title" data-reveal>
         <div>
+          <svg class="service-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="10" height="32" rx="3"/><rect x="19" y="8" width="10" height="21" rx="3"/><rect x="32" y="8" width="10" height="26" rx="3"/></svg>
           <h2 id="project-management-title">Project management</h2>
           <p class="service-desc">A project with lots of loose ends? I'll put everything in order: what needs to happen, who does it and when. You keep the overview and the project stays on track.</p>
             <!-- EDIT: your minimum price -->
@@ -116,11 +121,12 @@
               <li>Dividing tasks and keeping an eye on deadlines</li>
               <li>Keeping everyone involved on the same page</li>
             </ul>
-            <div><a class="btn btn-primary" href="contact.html?service=project-management">Get a quote for project management</a></div>
+            <div><a class="btn btn-primary" href="contact.html?service=project-management"><span>Get a quote for project management</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
         </div>
       </article>
-      <article class="service" id="research" aria-labelledby="research-title">
+      <article class="service spot" id="research" aria-labelledby="research-title" data-reveal>
         <div>
+          <svg class="service-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M27 6H13a3 3 0 0 0-3 3v30a3 3 0 0 0 3 3h10"/><path d="M27 6l9 9v7"/><path d="M27 6v9h9"/><path d="M16 18h7M16 24h11"/><circle cx="32" cy="33" r="6"/><path d="m36.5 37.5 5 5"/></svg>
           <h2 id="research-title">Research and documents</h2>
           <p class="service-desc">I like to get to the bottom of things. You get a well-supported document that's clearly written and easy to read.</p>
             <!-- EXAMPLE PRICE: replace with your real minimum price -->
@@ -132,11 +138,12 @@
               <li>Summaries and advisory documents</li>
               <li>Guides and explanations in plain language</li>
             </ul>
-            <div><a class="btn btn-primary" href="contact.html?service=research">Get a quote for research</a></div>
+            <div><a class="btn btn-primary" href="contact.html?service=research"><span>Get a quote for research</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
         </div>
       </article>
-      <article class="service" id="print-design" aria-labelledby="print-design-title">
+      <article class="service spot" id="print-design" aria-labelledby="print-design-title" data-reveal>
         <div>
+          <svg class="service-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="5" width="28" height="38" rx="3"/><circle cx="19" cy="15.5" r="3.5"/><path d="m10 34 9-9 7 7 4-4 8 8"/></svg>
           <h2 id="print-design-title">Posters and flyers</h2>
           <p class="service-desc">No expensive agency prices, just a design that does its job: clear, tidy and easy to read. Ready to print or share online.</p>
             <!-- EXAMPLE PRICE: replace with your real minimum price -->
@@ -148,11 +155,12 @@
               <li>Flyers</li>
               <li>Other small print work, such as leaflets and cards</li>
             </ul>
-            <div><a class="btn btn-primary" href="contact.html?service=print-design">Get a quote for print design</a></div>
+            <div><a class="btn btn-primary" href="contact.html?service=print-design"><span>Get a quote for print design</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
         </div>
       </article>
-      <article class="service service-other" id="other" aria-labelledby="other-title">
+      <article class="service service-other spot" id="other" aria-labelledby="other-title" data-reveal>
         <div>
+          <svg class="service-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10h30a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-8 7v-7H9a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z"/><path d="M20 19a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1.2-1.5 2.3M24 29h.01"/></svg>
           <h2 id="other-title">Something else?</h2>
           <p class="service-desc">Is your job not on the list? Just ask. If I can do it well, I'm happy to help. If I can't, I'll tell you honestly.</p>
         </div>
@@ -165,12 +173,12 @@
     <section class="section section-tint" id="maintenance" aria-labelledby="maintenance-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="maintenance-title">Maintenance and security</h2>
-          <p class="lead">A website is never completely finished. Just like a car needs regular servicing, a website needs regular check-ups to stay safe. Choose the plan that suits you.</p>
+          <h2 id="maintenance-title" data-split><span class="visually-hidden">Maintenance and security</span><span class="split" aria-hidden="true"><span class="w"><span>Maintenance</span></span> <span class="w"><span>and</span></span> <span class="w"><span>security</span></span></span></h2>
+          <p class="lead" data-reveal>A website is never completely finished. Just like a car needs regular servicing, a website needs regular check-ups to stay safe. Choose the plan that suits you.</p>
         </div>
         <!-- EDIT: change what each plan includes as you like -->
-        <ul class="plans">
-          <li class="plan">
+        <ul class="plans" data-reveal-group>
+          <li class="plan spot">
             <h3>Basic</h3>
             <p class="plan-for">For a website that hardly ever changes.</p>
             <!-- EDIT: your monthly price -->
@@ -184,7 +192,7 @@
             </ul>
             <a class="btn btn-secondary" href="contact.html?service=maintenance&amp;plan=basic">Choose Basic</a>
           </li>
-          <li class="plan plan-featured">
+          <li class="plan spot plan-featured">
             <p class="plan-badge">My recommendation</p>
             <h3>Standard</h3>
             <p class="plan-for">For businesses that want something changed now and then.</p>
@@ -197,9 +205,9 @@
               <li>Updates, so weak spots stay closed</li>
               <li>Spam protection for your contact form</li>
             </ul>
-            <a class="btn btn-primary" href="contact.html?service=maintenance&amp;plan=standard">Choose Standard</a>
+            <a class="btn btn-primary" href="contact.html?service=maintenance&amp;plan=standard"><span>Choose Standard</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
           </li>
-          <li class="plan">
+          <li class="plan spot">
             <h3>Complete</h3>
             <p class="plan-for">For a website your income depends on, or one that changes often.</p>
             <!-- EDIT: your monthly price -->
@@ -216,7 +224,7 @@
           </li>
         </ul>
 
-        <div class="maint-explain">
+        <div class="maint-explain" data-reveal>
           <div>
             <h3>Why do the prices differ?</h3>
             <p>The difference is how much time and attention your website gets each month. With Basic, I keep your website safe and online. With Standard and Complete, I also make changes for you and check more often.</p>
@@ -234,7 +242,7 @@
           </div>
         </div>
 
-        <div class="glossary">
+        <div class="glossary" data-reveal>
           <h3>What do these words mean?</h3>
           <dl>
             <div><dt>Hosting</dt><dd>The place on the internet where your website lives, so everyone can visit it.</dd></div>
@@ -253,9 +261,9 @@
     <section class="section" aria-labelledby="faq-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="faq-title">Frequently asked questions</h2>
+          <h2 id="faq-title" data-split><span class="visually-hidden">Frequently asked questions</span><span class="split" aria-hidden="true"><span class="w"><span>Frequently</span></span> <span class="w"><span>asked</span></span> <span class="w"><span>questions</span></span></span></h2>
         </div>
-        <div class="faq">
+        <div class="faq" data-reveal-group>
           <details>
             <summary>What does it cost?</summary>
             <p class="faq-answer">Each service shows a starting price; websites start at €250. The exact cost depends on what you need. You always get a tailored quote first, so you know where you stand before anything starts.</p>
@@ -283,27 +291,48 @@
         </div>
       </div>
     </section>
+  </main>
 
-    <section class="section cta-section" aria-labelledby="cta-title">
-      <div class="container">
-        <div class="cta-panel">
-          <div>
-            <h2 id="cta-title">Got an idea? Let's talk it through.</h2>
-            <p>Tell me briefly what you're looking for. You'll hear back within a day, in Dutch, English, Kurdish, Turkish or Arabic.</p>
-          </div>
+  <footer class="site-footer" data-footer data-layout="wide">
+    <!-- What the footer shows is set in assets/js/footer-config.js -->
+    <div class="container">
+      <div class="footer-top" data-footer-top>
+        <div class="footer-cta" data-footer-part="contact">
+          <h2 class="footer-title" data-split data-footer-title><span class="visually-hidden">Let's work together.</span><span class="split" aria-hidden="true"><span class="w"><span>Let's</span></span> <span class="w"><span>work</span></span> <span class="w accent"><span>together.</span></span></span></h2>
+          <p class="footer-text" data-footer-text>Tell me briefly what you're looking for. You'll hear back within a day, in Dutch, English, Kurdish, Turkish or Arabic.</p>
+          <a class="footer-email" href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a>
           <div class="btn-row">
-            <a class="btn btn-primary" href="contact.html">Request a quote</a>
+            <a class="btn btn-primary" href="contact.html"><span data-footer-button>Request a quote</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
             <a class="btn btn-secondary" href="mailto:klopemserok@gmail.com">Send an email</a>
           </div>
         </div>
+        <div class="footer-av" data-footer-part="availability" data-availability data-state="open">
+          <div class="board-head">
+            <h2>Availability</h2>
+            <span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span data-av-label>Available</span></span>
+          </div>
+          <p class="board-count">
+            <span class="board-number"><span data-av-active>0</span><span class="of" aria-hidden="true">/</span><span class="visually-hidden"> of </span><span class="of" data-av-max>10</span></span>
+            <span class="board-unit">clients</span>
+          </p>
+          <ol class="slots" data-av-slots aria-hidden="true">
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+          </ol>
+          <p data-av-status>There's room for your project. New work can start right away.</p>
+        </div>
       </div>
-    </section>
-  </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-about">
+      <div class="footer-links" data-footer-part="links">
+        <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
             <span class="brand-mark" aria-hidden="true">MNH</span>
             <span>Klopem</span>
@@ -313,24 +342,32 @@
         <nav aria-label="Pages">
           <h2>Pages</h2>
           <ul>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="work.html">Work</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="services.html">Services</a></li>
+              <li><a href="work.html">Work</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
           </ul>
         </nav>
         <div>
           <h2>Contact</h2>
-          <ul>
+          <ul data-footer-extra>
             <li><a href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a></li>
             <li><a href="https://github.com/klopem" rel="me">GitHub</a></li>
             <li>North Brabant, the Netherlands</li>
           </ul>
         </div>
+        <div>
+          <h2>Language</h2>
+          <ul>
+            <li><a href="../diensten.html" hreflang="nl" lang="nl">Nederlands</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-bottom">
-        <p>&copy; <span data-year>2026</span> Klopem, Mohamad Nour Hammadeh</p>
-        <!-- EDIT: registered with the Dutch Chamber of Commerce (KvK)? Add your number here, e.g. <p>KvK 12345678</p> -->
+
+      <!-- Turn on your KvK number and this bottom line in assets/js/footer-config.js -->
+      <div class="footer-legal" data-footer-part="legal" hidden>
+        <p>&copy; <span data-year>2026</span> Klopem, Mohamad Nour Hammadeh<span data-footer-kvk hidden> &middot; KvK <span data-footer-kvk-number></span></span></p>
         <p><a href="privacy.html">Privacy notice</a></p>
       </div>
     </div>
