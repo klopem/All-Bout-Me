@@ -148,7 +148,8 @@ In `werk.html` (and `en/work.html`), replace a sample `<li class="project" ...>`
 The site has **no cookies and no trackers**. If you'd like to see visitor numbers, free,
 privacy-friendly options include **Cloudflare Web Analytics** and **GoatCounter** (check their
 current terms for business use). Each gives you one `<script>` line to paste before `</head>` on
-every page. If you add one, update the "Cookies" part of the privacy notice.
+every page. If you add one, update the "Cookies" part of the privacy notice, **and** add the
+service's address to the security rule on every page (see section 8), or the browser will block it.
 
 ---
 
@@ -160,6 +161,11 @@ All links between pages are relative, so the site keeps working if you rename th
 
 For your own domain (e.g. `klopem.nl`), see **Settings → Pages → Custom domain** and GitHub's guide
 "Managing a custom domain for your GitHub Pages site".
+
+One thing does not follow a rename: the preview picture shown when someone shares your link
+(WhatsApp, LinkedIn and so on). Every page names it with the full address
+`https://klopem.github.io/All-Bout-Me/assets/img/og-image.png` in an `og:image` line near the
+top. After a rename or a new domain, search all pages for `og-image.png` and change that address.
 
 ---
 
@@ -173,6 +179,42 @@ python3 -m http.server 8000
 ```
 
 Then visit http://localhost:8000.
+
+---
+
+## 8. Security
+
+There is no server, database or login behind this site, so there is nothing to break into on
+your side: GitHub hosts the files and Web3Forms handles the form. What the site does to protect
+your visitors and your inbox:
+
+- **A strict security rule on every page** (the `Content-Security-Policy` line near the top of
+  each HTML file). The browser only runs scripts, styles, fonts and images from this site, and
+  only sends form messages to Web3Forms. If someone ever slipped a script into a page, the
+  browser would refuse to run it.
+  - If you add an outside service (analytics, an embedded map, a font from Google), add its
+    address to that line on **every** page, or the browser will block it. Example for
+    GoatCounter: add `https://gc.zgo.at` to `script-src` and `https://YOURNAME.goatcounter.com`
+    to both `connect-src` and `img-src`.
+  - The line allows one small inline script by its fingerprint (`sha256-…`). Don't change
+    `document.documentElement.classList.add("js");` in the page heads, or the fingerprint stops
+    matching.
+  - `404.html` has its own, even stricter rule with fingerprints of its `<style>` and `<script>`.
+    If you edit either of them, the page loses its styling or script until the fingerprints are
+    updated. Easiest: ask whoever edits it to recalculate them, or remove that one line.
+- **Spam protection on the form:** a hidden "botcheck" box that people never see but bots tick
+  (Web3Forms then drops the message), and length limits on every field.
+- **Your Web3Forms access key is public on purpose.** It can only send messages *to* you; it
+  can't read your mail or change settings. If spam ever gets through, log in at web3forms.com
+  and look at its spam settings first. A "prove you're human" box (Web3Forms supports hCaptcha)
+  needs a small code change on both contact pages and new addresses in the security rule. You
+  can also create a new key and replace the old one in both contact pages.
+- **No cookies, no trackers, no outside fonts.** Visitors' browsers only talk to GitHub and, when
+  they send the form, Web3Forms.
+
+**Do this once in GitHub:** go to **Settings → Pages** and tick **Enforce HTTPS** (it may take a
+few minutes to become clickable after Pages is switched on). Everyone then gets the secure
+`https://` version of the site.
 
 ---
 
@@ -190,7 +232,7 @@ assets/css/style.css  All styling (colours and sizes at the top)
 assets/js/availability.js   ← your 0/10 counter
 assets/js/main.js     Menu, counter, portfolio filter, contact form
 assets/fonts/         Inter font (SIL Open Font License, see OFL-LICENSE.txt)
-assets/img/           Favicon and app icon; put your images here
+assets/img/           Favicon, app icon, share picture; put your images here
 .nojekyll             Tells GitHub Pages to serve the files as-is
 ```
 

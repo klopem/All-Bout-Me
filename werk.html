@@ -2,6 +2,10 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
+  <!-- Security policy: only lets this page load files from this site and send the form to Web3Forms.
+       Adding an outside service later (e.g. visitor statistics)? Add its address here on every page. See README.md. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Werk | Klopem</title>
   <meta name="description" content="Portfolio van Klopem. Nog in opbouw: bekijk voorbeelden van websites, software, projectmanagement, onderzoek en drukwerk.">
@@ -14,6 +18,11 @@
   <meta property="og:title" content="Werk | Klopem">
   <meta property="og:description" content="Portfolio van Klopem. Nog in opbouw: bekijk voorbeelden van websites, software, projectmanagement, onderzoek en drukwerk.">
   <meta property="og:locale" content="nl_NL">
+  <meta property="og:image" content="https://klopem.github.io/All-Bout-Me/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Klopem: Mohamad Nour Hammadeh, projectmanager in Noord-Brabant">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -55,7 +64,7 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top: 0">
+    <section class="section flush-top">
       <div class="container">
         <div class="notice" role="note">
           <span class="notice-icon" aria-hidden="true">i</span>
@@ -158,7 +167,7 @@
         </li>
         </ul>
 
-        <p style="margin-top: 2.5rem" class="muted">Benieuwd waar ik nu aan werk? Bekijk mijn profiel op <a class="text-link" href="https://github.com/klopem" rel="me">GitHub</a>.</p>
+        <p class="muted footnote">Benieuwd waar ik nu aan werk? Bekijk mijn profiel op <a class="text-link" href="https://github.com/klopem" rel="me">GitHub</a>.</p>
       </div>
     </section>
   </main>

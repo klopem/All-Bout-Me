@@ -2,6 +2,10 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
+  <!-- Security policy: only lets this page load files from this site and send the form to Web3Forms.
+       Adding an outside service later (e.g. visitor statistics)? Add its address here on every page. See README.md. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact | Klopem</title>
   <meta name="description" content="Neem contact op met Klopem voor een offerte. Mail of vul het formulier in; je krijgt binnen een dag antwoord.">
@@ -14,6 +18,11 @@
   <meta property="og:title" content="Contact | Klopem">
   <meta property="og:description" content="Neem contact op met Klopem voor een offerte. Mail of vul het formulier in; je krijgt binnen een dag antwoord.">
   <meta property="og:locale" content="nl_NL">
+  <meta property="og:image" content="https://klopem.github.io/All-Bout-Me/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Klopem: Mohamad Nour Hammadeh, projectmanager in Noord-Brabant">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -55,7 +64,7 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top: 0" aria-label="Stuur een bericht">
+    <section class="section flush-top" aria-label="Stuur een bericht">
       <div class="container contact-grid">
         <div class="contact-aside">
           <div class="contact-card">
@@ -120,11 +129,11 @@
             <input type="hidden" name="subject" value="Nieuwe aanvraag via de Klopem-website">
             <input type="hidden" name="from_name" value="Klopem website">
             <input type="hidden" name="availability" value="">
-            <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" aria-hidden="true">
 
             <div>
               <h2 id="form-title">Stuur een bericht</h2>
-              <p class="muted small" style="margin-top: 0.5rem">Alle velden zijn verplicht, behalve als er “optioneel” bij staat.</p>
+              <p class="muted small form-intro">Alle velden zijn verplicht, behalve als er “optioneel” bij staat.</p>
             </div>
 
             <p class="form-waitlist" data-av-waitlist hidden></p>
@@ -132,19 +141,19 @@
             <div class="form-row">
               <div class="field">
                 <label for="f-name">Naam</label>
-                <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error">
+                <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="f-name-error">
                 <p class="field-error" id="f-name-error"></p>
               </div>
               <div class="field">
                 <label for="f-email">E-mailadres</label>
-                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-error">
+                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="f-email-error">
                 <p class="field-error" id="f-email-error"></p>
               </div>
             </div>
 
             <div class="field">
               <label for="f-company">Bedrijf of organisatie <span class="optional">(optioneel)</span></label>
-              <input id="f-company" name="company" type="text" autocomplete="organization">
+              <input id="f-company" name="company" type="text" autocomplete="organization" maxlength="150">
             </div>
 
             <div class="form-row">
@@ -190,7 +199,7 @@
             <div class="field">
               <label for="f-message">Je bericht</label>
               <p class="field-hint" id="f-message-hint">Vertel kort wat je zoekt en wat je al hebt, bijvoorbeeld een logo of een oude website.</p>
-              <textarea id="f-message" name="message" rows="6" required aria-describedby="f-message-hint f-message-error"></textarea>
+              <textarea id="f-message" name="message" rows="6" maxlength="5000" required aria-describedby="f-message-hint f-message-error"></textarea>
               <p class="field-error" id="f-message-error"></p>
             </div>
 

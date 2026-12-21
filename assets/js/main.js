@@ -123,17 +123,23 @@
     nav.addEventListener("click", function (e) {
       if (e.target.closest("a")) setOpen(false);
     });
-    window.matchMedia("(min-width: 861px)").addEventListener("change", function (mq) {
+    // Close the menu when the screen gets wide enough for the full menu.
+    // (Older iPhones/iPads only know addListener, so support both.)
+    var wide = window.matchMedia("(min-width: 861px)");
+    var onWide = function (mq) {
       if (mq.matches) setOpen(false);
-    });
+    };
+    if (wide.addEventListener) wide.addEventListener("change", onWide);
+    else if (wide.addListener) wide.addListener(onWide);
   }
 
   /* ---------- Availability board ---------- */
   var cfg = window.KLOPEM_AVAILABILITY;
   var availability = null;
 
-  if (cfg && typeof cfg.maxClients === "number" && cfg.maxClients > 0) {
-    var max = Math.round(cfg.maxClients);
+  // Number() also accepts values typed with quotes by mistake, like "10".
+  if (cfg && Number(cfg.maxClients) > 0) {
+    var max = Math.round(Number(cfg.maxClients));
     var active = Math.min(Math.max(Math.round(Number(cfg.activeClients) || 0), 0), max);
     var free = max - active;
     var limitedAt = Math.max(1, Math.round(max * 0.3));
@@ -245,8 +251,10 @@
     var params = new URLSearchParams(window.location.search);
     var wanted = params.get("dienst") || params.get("service");
     var serviceSelect = form.querySelector("[name=service]");
-    if (wanted && serviceSelect && serviceSelect.querySelector('option[value="' + CSS.escape(wanted) + '"]')) {
-      serviceSelect.value = wanted;
+    if (wanted && serviceSelect) {
+      for (var o = 0; o < serviceSelect.options.length; o++) {
+        if (serviceSelect.options[o].value === wanted) serviceSelect.value = wanted;
+      }
     }
 
     // Coming from a maintenance plan button, e.g. contact.html?dienst=maintenance&pakket=standard
@@ -290,6 +298,12 @@
     var SENT_PARAM = lang === "en" ? "sent" : "verzonden";
     if (params.get(SENT_PARAM) === "1") {
       showStatus("success", T.success);
+      // Tidy the address, so refreshing the page doesn't show the message again.
+      if (window.history && history.replaceState) {
+        var clean = new URL(window.location.href);
+        clean.searchParams.delete(SENT_PARAM);
+        history.replaceState(null, "", clean.pathname + clean.search + clean.hash);
+      }
     }
 
     // Plan B: a normal form post. The browser leaves the page, sends the form
