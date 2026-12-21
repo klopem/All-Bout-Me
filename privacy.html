@@ -4,15 +4,14 @@
   <meta charset="utf-8">
   <!-- Security policy: only lets this page load files from this site and send the form to Web3Forms.
        Adding an outside service later (e.g. visitor statistics)? Add its address here on every page. See README.md. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pNs1wh7FPb/DdrryrZpnSF6w5yXGbfC5nKE0KQfgX/w='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacyverklaring | Klopem</title>
   <meta name="description" content="Hoe Klopem omgaat met je gegevens als je contact opneemt via deze website.">
   <meta name="author" content="Mohamad Nour Hammadeh">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Klopem">
   <meta property="og:title" content="Privacyverklaring | Klopem">
@@ -26,46 +25,49 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>(function(d){d.classList.add("js");if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window){d.classList.add("motion");setTimeout(function(){if(!window.KLOPEM_MOTION)d.classList.remove("motion")},3000)}})(document.documentElement);</script>
   <script src="assets/js/availability.js" defer></script>
+  <script src="assets/js/footer-config.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </head>
-<body>
+<body data-page="privacy">
   <a class="skip-link" href="#main">Naar de inhoud</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Klopem, naar de homepage">
-        <span class="brand-mark" aria-hidden="true">MNH</span>
-        <span>Klopem</span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-icon" aria-hidden="true"></span>
-        <span>Menu</span>
-      </button>
-      <nav class="site-nav" id="site-nav" aria-label="Hoofdmenu">
-        <ul class="nav-list">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="diensten.html">Diensten</a></li>
-          <li><a href="werk.html">Werk</a></li>
-          <li><a href="over-mij.html">Over mij</a></li>
-          <li class="nav-lang"><a href="en/privacy.html" hreflang="en" lang="en" title="Switch to English">English</a></li>
-          <li class="nav-cta"><a href="contact.html">Contact</a></li>
-        </ul>
-      </nav>
+    <div class="container">
+      <div class="header-bar">
+        <a class="brand" href="index.html" aria-label="Klopem, naar de homepage">
+          <span class="brand-mark" aria-hidden="true">MNH</span>
+          <span>Klopem</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span>Menu</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Hoofdmenu">
+          <ul class="nav-list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="diensten.html">Diensten</a></li>
+            <li><a href="werk.html">Werk</a></li>
+            <li><a href="over-mij.html">Over mij</a></li>
+            <li class="nav-lang"><a href="en/privacy.html" hreflang="en" lang="en" title="Switch to English">English</a></li>
+            <li class="nav-cta"><a href="contact.html"><span>Contact</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          </ul>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <section class="page-head" aria-labelledby="page-title">
       <div class="container">
-        <h1 id="page-title">Privacyverklaring</h1>
-        <p class="lead">Laatst bijgewerkt: 20 december 2026</p>
+        <h1 id="page-title" data-split><span class="visually-hidden">Privacyverklaring</span><span class="split" aria-hidden="true"><span class="w"><span>Privacyverklaring</span></span></span></h1>
+        <p class="lead" data-reveal>Laatst bijgewerkt: 20 december 2026</p>
       </div>
     </section>
 
     <section class="section flush-top">
-      <div class="container legal">
+      <div class="container legal" data-reveal>
         <!-- AANPASSEN: dit is een eenvoudig startpunt, geen juridisch advies. Lees het na en pas het aan waar nodig. -->
         <p>Ik vind het belangrijk dat je weet wat er met je gegevens gebeurt. Daarom leg ik het hier in gewone taal uit.</p>
         <h2>Wie ben ik?</h2>
@@ -96,10 +98,46 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-footer data-layout="wide">
+    <!-- What the footer shows is set in assets/js/footer-config.js -->
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-about">
+      <div class="footer-top" data-footer-top>
+        <div class="footer-cta" data-footer-part="contact">
+          <h2 class="footer-title" data-split data-footer-title><span class="visually-hidden">Laten we samenwerken.</span><span class="split" aria-hidden="true"><span class="w"><span>Laten</span></span> <span class="w"><span>we</span></span> <span class="w accent"><span>samenwerken.</span></span></span></h2>
+          <p class="footer-text" data-footer-text>Vertel kort wat je zoekt. Je krijgt binnen een dag antwoord, in het Nederlands, Engels, Koerdisch, Turks of Arabisch.</p>
+          <a class="footer-email" href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="contact.html"><span data-footer-button>Vraag een offerte aan</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <a class="btn btn-secondary" href="mailto:klopemserok@gmail.com">Stuur een e-mail</a>
+          </div>
+        </div>
+        <div class="footer-av" data-footer-part="availability" data-availability data-state="open">
+          <div class="board-head">
+            <h2>Beschikbaarheid</h2>
+            <span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span data-av-label>Beschikbaar</span></span>
+          </div>
+          <p class="board-count">
+            <span class="board-number"><span data-av-active>0</span><span class="of" aria-hidden="true">/</span><span class="visually-hidden"> van </span><span class="of" data-av-max>10</span></span>
+            <span class="board-unit">klanten</span>
+          </p>
+          <ol class="slots" data-av-slots aria-hidden="true">
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+          </ol>
+          <p data-av-status>Er is plek voor je project. Nieuwe opdrachten kunnen direct starten.</p>
+        </div>
+      </div>
+
+      <div class="footer-links" data-footer-part="links">
+        <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="Klopem, naar de homepage">
             <span class="brand-mark" aria-hidden="true">MNH</span>
             <span>Klopem</span>
@@ -109,24 +147,32 @@
         <nav aria-label="Pagina's">
           <h2>Pagina's</h2>
           <ul>
-            <li><a href="diensten.html">Diensten</a></li>
-            <li><a href="werk.html">Werk</a></li>
-            <li><a href="over-mij.html">Over mij</a></li>
-            <li><a href="contact.html">Contact</a></li>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="diensten.html">Diensten</a></li>
+              <li><a href="werk.html">Werk</a></li>
+              <li><a href="over-mij.html">Over mij</a></li>
+              <li><a href="contact.html">Contact</a></li>
           </ul>
         </nav>
         <div>
           <h2>Contact</h2>
-          <ul>
+          <ul data-footer-extra>
             <li><a href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a></li>
             <li><a href="https://github.com/klopem" rel="me">GitHub</a></li>
             <li>Noord-Brabant, Nederland</li>
           </ul>
         </div>
+        <div>
+          <h2>Taal</h2>
+          <ul>
+            <li><a href="en/privacy.html" hreflang="en" lang="en">English</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-bottom">
-        <p>&copy; <span data-year>2026</span> Klopem, Mohamad Nour Hammadeh</p>
-        <!-- AANPASSEN: heb je je ingeschreven bij de KvK? Zet je KvK-nummer hier, bijv. <p>KvK 12345678</p> -->
+
+      <!-- KvK-nummer en dit onderste regeltje zet je aan in assets/js/footer-config.js -->
+      <div class="footer-legal" data-footer-part="legal" hidden>
+        <p>&copy; <span data-year>2026</span> Klopem, Mohamad Nour Hammadeh<span data-footer-kvk hidden> &middot; KvK <span data-footer-kvk-number></span></span></p>
         <p><a href="privacy.html">Privacyverklaring</a></p>
       </div>
     </div>

@@ -1,7 +1,9 @@
 # Klopem — website of Mohamad Nour Hammadeh
 
 A static portfolio and services website in Dutch (main language) and English, ready for GitHub Pages.
-Plain HTML, CSS and JavaScript: no build step, nothing to install.
+Plain HTML, CSS and JavaScript, with no frameworks or outside libraries. The pages are made by
+one small Python script (`tools/build.py`, see section 4), but the finished pages are already in
+this repository, so GitHub Pages needs nothing to install.
 
 ---
 
@@ -26,6 +28,10 @@ After this, every change you commit to `main` goes live automatically within a m
 GitHub Pages can only serve files. It cannot receive form messages. That's why the form sends
 messages through **Web3Forms**, a free service that forwards each message to your email.
 No account or password is needed.
+
+> **Already done:** your key is in the site and the form works. The steps below are for when you
+> want a new key: change `ACCESS_KEY` in `tools/build.py` and run it, or edit both contact pages
+> as in steps 4–6.
 
 1. Go to **https://web3forms.com**.
 2. Under "Create your Access Key", enter **klopemserok@gmail.com** and submit.
@@ -73,14 +79,14 @@ window.KLOPEM_AVAILABILITY = {
 };
 ```
 
-Edit it on github.com with the pencil icon, then commit. The board on the home page and the
-contact page updates in both languages:
+Edit it on github.com with the pencil icon, then commit. The board on the home page, the contact
+page and in the footer of every page updates in both languages:
 
 | Situation | What visitors see |
 |---|---|
-| Plenty of room | Green "Beschikbaar / Available" |
-| 3 or fewer spots left | Amber "Bijna vol / Almost full" |
-| All spots taken | Red "Vol / Full", the date from `nextOpening`, and a waiting-list note on the contact form |
+| Plenty of room | "Beschikbaar / Available" with a softly pulsing red dot |
+| 3 or fewer spots left | "Bijna vol / Almost full" with a steady red dot |
+| All spots taken | "Vol / Full" with an empty ring, the date from `nextOpening`, and a waiting-list note on the contact form |
 
 Each form message also includes the availability at the moment it was sent (e.g. `0/10 (open)`).
 
@@ -102,9 +108,14 @@ Search the files for these markers. They are comments, so visitors never see the
 
 Each Dutch page has an English twin in the `en/` folder. **Change both** when you edit text.
 
+> **Important: the pages are generated.** All 12 pages and `404.html` are written by
+> `tools/build.py` (see "Editing with the page generator" below). A quick fix directly in an
+> HTML file works, but the next time the generator runs it overwrites that file. So make the
+> same change in `tools/build.py` too (or ask whoever runs it to).
+
 | What | Where |
 |---|---|
-| Email address | Appears on every page. Use "find and replace" for `klopemserok@gmail.com` in all `.html` files |
+| Email address | Appears on every page. Change `EMAIL` in `tools/build.py` and run it (or "find and replace" `klopemserok@gmail.com` in all `.html` files) |
 | Starting prices per service | `diensten.html` and `en/services.html`: the number in `<strong>€250</strong>` next to "Vanaf" / "From". Yours: website from €250 (one page), €400–€750 for 3–5 pages (the line under it), and €20 an hour for project management. Software (€50), research (€60) and print (€40) are still **example prices**, marked `VOORBEELDPRIJS` / `EXAMPLE PRICE` |
 | Maintenance plans (Basis, Standaard, Compleet) | Same pages, section "Onderhoud en beveiliging" / "Maintenance and security": €10, €25 and €60 a month, plus €20 an hour for extra work. What each plan includes can be changed too. Basis includes the hosting and domain costs, so check that a client's domain fits in that price |
 | "Vanaf €250" on the home page and in the FAQ | `index.html`, `diensten.html` and their English versions: search for `€250` if you change the website price |
@@ -112,8 +123,9 @@ Each Dutch page has an English twin in the `en/` folder. **Change both** when yo
 | Your story, skills, education | `over-mij.html` and `en/about.html` |
 | Portfolio | `werk.html` and `en/work.html` (see below) |
 | Privacy notice | `privacy.html` and `en/privacy.html`. A simple starting point, not legal advice. Check how long you keep messages |
-| KvK number | Once you register with the Dutch Chamber of Commerce (KvK), Dutch rules require your KvK number on your website. There is a marked spot in the footer of every page |
-| Colours and sizes | The variables at the top of `assets/css/style.css` (e.g. `--accent: #c8102e;`) |
+| KvK number | Once you register with the Dutch Chamber of Commerce (KvK), Dutch rules require your KvK number on your website. Put it in `assets/js/footer-config.js` (see "Footer settings" below) |
+| Colours and sizes | The variables at the top of `assets/css/style.css` (see "Colours and animations" below) |
+| Footer | `assets/js/footer-config.js` (see "Footer settings" below) |
 
 ### Add a real project to your portfolio
 
@@ -140,7 +152,61 @@ In `werk.html` (and `en/work.html`), replace a sample `<li class="project" ...>`
 - Put images in `assets/img/`. On English pages the path starts with `../assets/img/`.
 - For a client under a non-disclosure agreement, leave out the name and add
   `<span class="tag">Vertrouwelijke klant</span>` (English: `Confidential client`).
-- When all samples are gone, delete the pink "Dit zijn voorbeelden" notice at the top of the page.
+- When all samples are gone, delete the red "Dit zijn voorbeelden" notice at the top of the page.
+
+### Footer settings
+
+Everything in the footer is switched on or off in one small file:
+**`assets/js/footer-config.js`**. Edit it on github.com with the pencil icon and commit; every
+page follows within a minute or two.
+
+| Setting | What it does |
+|---|---|
+| `contactBlock` | The big "Laten we samenwerken" block with your email and buttons |
+| `contactBlockOnContactPage` | Also show that block and the counter on the contact page (off, because that page already shows both) |
+| `availability` | Your 0/10 counter (the numbers still come from `availability.js`) |
+| `links` | Page links, GitHub and the language switch |
+| `legal` | A bottom line with ©, your name and the privacy link. Off for now |
+| `kvkNumber` | Your 8-digit KvK number, e.g. `"12345678"`. It shows in the bottom line, so also set `legal: true` |
+| `layout` | `"wide"` (blocks side by side) or `"centered"` |
+| `texts` | Your own title, text and button label for the contact block, per language. Put `*stars*` around words to make them red |
+| `extraLinks` | Extra links under "Contact", e.g. LinkedIn. Only `https://`, `mailto:` and `tel:` links are accepted |
+
+Without JavaScript, visitors see the standard footer.
+
+### Colours and animations
+
+The site uses **three colours**, set at the top of `assets/css/style.css`:
+
+| Variable | Colour | Used for |
+|---|---|---|
+| `--black` | `#0b0b0c` | Background |
+| `--white` | `#f5f5f7` | Text |
+| `--red` | `#c8102e` | The one bright colour: buttons, highlights, numbers |
+
+Everything else (card backgrounds, borders, grey text, a lighter red for small links) is a shade
+of these three, listed right under them. Change a colour there and the whole site follows.
+
+The animations are made with plain CSS and a little JavaScript in `main.js`, no libraries:
+words of headings slide up, blocks fade in as you scroll, numbers count up, the service cards on
+the home page grow as they reach the middle of the screen, the "how we work" line fills as you
+scroll, and cards light up under the mouse. Moving between pages fades smoothly in browsers that
+support it. **Visitors who ask their device for less motion get no animations at all**, and
+nothing is ever hidden: if the script doesn't load, everything shows after at most 3 seconds.
+To animate a new block, give its HTML tag `data-reveal`.
+
+### Editing with the page generator
+
+All pages are written by **`tools/build.py`**: the texts, prices, services and plans are in that
+one file, in Dutch and English side by side. After a change, run from the repository folder:
+
+```bash
+python3 tools/build.py
+```
+
+It rewrites all 12 pages and `404.html`, and also works out the security fingerprints (see
+section 8) so you never have to. It needs only Python 3, nothing else. Check the result with
+the local preview (section 7), then commit the changed files.
 
 ---
 
@@ -197,12 +263,13 @@ your visitors and your inbox:
     address to that line on **every** page, or the browser will block it. Example for
     GoatCounter: add `https://gc.zgo.at` to `script-src` and `https://YOURNAME.goatcounter.com`
     to both `connect-src` and `img-src`.
-  - The line allows one small inline script by its fingerprint (`sha256-…`). Don't change
-    `document.documentElement.classList.add("js");` in the page heads, or the fingerprint stops
-    matching.
+  - The line allows one small inline script in each page head by its fingerprint (`sha256-…`).
+    It switches on the animations early. Don't edit it in the HTML: change `INLINE_JS` in
+    `tools/build.py` and run it, which updates the fingerprint on every page. (If they ever stop
+    matching, the site still works, just without animations.)
   - `404.html` has its own, even stricter rule with fingerprints of its `<style>` and `<script>`.
-    If you edit either of them, the page loses its styling or script until the fingerprints are
-    updated. Easiest: ask whoever edits it to recalculate them, or remove that one line.
+    They are also worked out by `tools/build.py`: edit `STYLE_404` and `SCRIPT_404` there and
+    run it.
 - **Spam protection on the form:** a hidden "botcheck" box that people never see but bots tick
   (Web3Forms then drops the message), and length limits on every field.
 - **Your Web3Forms access key is public on purpose.** It can only send messages *to* you; it
@@ -229,14 +296,16 @@ over-mij.html         About                 en/about.html
 contact.html          Contact + form        en/contact.html
 privacy.html          Privacy notice        en/privacy.html
 404.html              "Page not found" (both languages)
-assets/css/style.css  All styling (colours and sizes at the top)
+tools/build.py        Page generator: all texts and prices; run it to rebuild the pages
+assets/css/style.css  All styling (the three colours and sizes at the top)
 assets/js/availability.js   ← your 0/10 counter
-assets/js/main.js     Menu, counter, portfolio filter, contact form
+assets/js/footer-config.js  ← what the footer shows
+assets/js/main.js     Menu, counter, animations, footer settings, portfolio filter, contact form
 assets/fonts/         Inter font (SIL Open Font License, see OFL-LICENSE.txt)
 assets/img/           Favicon, app icon, share picture; put your images here
 .nojekyll             Tells GitHub Pages to serve the files as-is
 ```
 
 **Accessibility built in:** semantic HTML, a skip link, keyboard-friendly menu and form, visible
-focus outlines, large readable text, light and dark mode that follow the visitor's device, and
-reduced motion for visitors who ask for it.
+focus outlines, large readable high-contrast text, headings that screen readers read as whole
+sentences (the word animation is hidden from them), and no motion for visitors who ask for less.

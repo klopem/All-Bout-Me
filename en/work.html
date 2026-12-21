@@ -4,15 +4,14 @@
   <meta charset="utf-8">
   <!-- Security policy: only lets this page load files from this site and send the form to Web3Forms.
        Adding an outside service later (e.g. visitor statistics)? Add its address here on every page. See README.md. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pNs1wh7FPb/DdrryrZpnSF6w5yXGbfC5nKE0KQfgX/w='; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com https://web3forms.com; base-uri 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Work | Klopem</title>
   <meta name="description" content="Klopem's portfolio. Still being built: see examples of websites, software, project management, research and print design.">
   <meta name="author" content="Mohamad Nour Hammadeh">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Klopem">
   <meta property="og:title" content="Work | Klopem">
@@ -26,52 +25,55 @@
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>(function(d){d.classList.add("js");if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window){d.classList.add("motion");setTimeout(function(){if(!window.KLOPEM_MOTION)d.classList.remove("motion")},3000)}})(document.documentElement);</script>
   <script src="../assets/js/availability.js" defer></script>
+  <script src="../assets/js/footer-config.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
 </head>
-<body>
+<body data-page="work">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
-        <span class="brand-mark" aria-hidden="true">MNH</span>
-        <span>Klopem</span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-icon" aria-hidden="true"></span>
-        <span>Menu</span>
-      </button>
-      <nav class="site-nav" id="site-nav" aria-label="Main menu">
-        <ul class="nav-list">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="services.html">Services</a></li>
-          <li><a href="work.html" aria-current="page">Work</a></li>
-          <li><a href="about.html">About</a></li>
-          <li class="nav-lang"><a href="../werk.html" hreflang="nl" lang="nl" title="Naar de Nederlandse versie">Nederlands</a></li>
-          <li class="nav-cta"><a href="contact.html">Contact</a></li>
-        </ul>
-      </nav>
+    <div class="container">
+      <div class="header-bar">
+        <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
+          <span class="brand-mark" aria-hidden="true">MNH</span>
+          <span>Klopem</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span>Menu</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main menu">
+          <ul class="nav-list">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="work.html" aria-current="page">Work</a></li>
+            <li><a href="about.html">About</a></li>
+            <li class="nav-lang"><a href="../werk.html" hreflang="nl" lang="nl" title="Naar de Nederlandse versie">Nederlands</a></li>
+            <li class="nav-cta"><a href="contact.html"><span>Contact</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>
+          </ul>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <section class="page-head" aria-labelledby="page-title">
       <div class="container">
-        <h1 id="page-title">Work</h1>
-        <p class="lead">My portfolio is still being built. Below are examples of the kinds of projects I can help you with.</p>
+        <h1 id="page-title" data-split><span class="visually-hidden">Work</span><span class="split" aria-hidden="true"><span class="w"><span>Work</span></span></span></h1>
+        <p class="lead" data-reveal>My portfolio is still being built. Below are examples of the kinds of projects I can help you with.</p>
       </div>
     </section>
 
     <section class="section flush-top">
       <div class="container">
-        <div class="notice" role="note">
+        <div class="notice" role="note" data-reveal>
           <span class="notice-icon" aria-hidden="true">i</span>
           <p><strong>These are examples, not real client projects.</strong> As soon as I finish real projects, they'll appear here. Projects under a non-disclosure agreement are shown anonymously.</p>
         </div>
 
-        <div class="filters" role="group" aria-label="Filter the examples" data-filters>
+        <div class="filters" role="group" aria-label="Filter the examples" data-filters data-reveal>
           <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
           <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Websites</button>
           <button class="filter-btn" type="button" data-filter="software" aria-pressed="false">Software</button>
@@ -81,9 +83,9 @@
         </div>
         <p class="visually-hidden" aria-live="polite" data-filter-status></p>
 
-        <ul class="project-grid">
+        <ul class="project-grid" data-reveal-group>
         <!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->
-        <li class="project" data-category="web">
+        <li class="project spot" data-category="web">
           <div class="project-thumb" data-shape="screen" aria-hidden="true"></div>
           <div class="project-body">
             <div class="project-tags"><span class="tag tag-sample">Example</span><span class="tag">Website</span></div>
@@ -96,7 +98,7 @@
           </div>
         </li>
         <!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->
-        <li class="project" data-category="software">
+        <li class="project spot" data-category="software">
           <div class="project-thumb" data-shape="code" aria-hidden="true"></div>
           <div class="project-body">
             <div class="project-tags"><span class="tag tag-sample">Example</span><span class="tag">Software</span></div>
@@ -109,7 +111,7 @@
           </div>
         </li>
         <!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->
-        <li class="project" data-category="pm">
+        <li class="project spot" data-category="pm">
           <div class="project-thumb" data-shape="board" aria-hidden="true"></div>
           <div class="project-body">
             <div class="project-tags"><span class="tag tag-sample">Example</span><span class="tag">Project management</span><span class="tag">Confidential client</span></div>
@@ -122,7 +124,7 @@
           </div>
         </li>
         <!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->
-        <li class="project" data-category="research">
+        <li class="project spot" data-category="research">
           <div class="project-thumb" data-shape="doc" aria-hidden="true"></div>
           <div class="project-body">
             <div class="project-tags"><span class="tag tag-sample">Example</span><span class="tag">Research</span></div>
@@ -135,7 +137,7 @@
           </div>
         </li>
         <!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->
-        <li class="project" data-category="design">
+        <li class="project spot" data-category="design">
           <div class="project-thumb" data-shape="poster" aria-hidden="true"></div>
           <div class="project-body">
             <div class="project-tags"><span class="tag tag-sample">Example</span><span class="tag">Print design</span></div>
@@ -148,7 +150,7 @@
           </div>
         </li>
         <!-- SAMPLE: replace with a real project or delete this whole <li> block. See README.md -->
-        <li class="project" data-category="web pm">
+        <li class="project spot" data-category="web pm">
           <div class="project-thumb" data-shape="screen" aria-hidden="true"></div>
           <div class="project-body">
             <div class="project-tags"><span class="tag tag-sample">Example</span><span class="tag">Website</span><span class="tag">Project management</span></div>
@@ -160,10 +162,10 @@
             </dl>
           </div>
         </li>
-        <li class="project project-cta" data-category="always">
+        <li class="project project-cta spot" data-category="always">
           <h2>Your project here?</h2>
           <p>Become one of my first clients. You get my full attention and a fair price.</p>
-          <a class="btn btn-primary" href="contact.html">Request a quote</a>
+          <a class="btn btn-primary" href="contact.html"><span>Request a quote</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </li>
         </ul>
 
@@ -172,10 +174,46 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-footer data-layout="wide">
+    <!-- What the footer shows is set in assets/js/footer-config.js -->
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-about">
+      <div class="footer-top" data-footer-top>
+        <div class="footer-cta" data-footer-part="contact">
+          <h2 class="footer-title" data-split data-footer-title><span class="visually-hidden">Let's work together.</span><span class="split" aria-hidden="true"><span class="w"><span>Let's</span></span> <span class="w"><span>work</span></span> <span class="w accent"><span>together.</span></span></span></h2>
+          <p class="footer-text" data-footer-text>Tell me briefly what you're looking for. You'll hear back within a day, in Dutch, English, Kurdish, Turkish or Arabic.</p>
+          <a class="footer-email" href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="contact.html"><span data-footer-button>Request a quote</span><span class="btn-icon" aria-hidden="true"><svg class="icon-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.75 4.25 12.5 8l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <a class="btn btn-secondary" href="mailto:klopemserok@gmail.com">Send an email</a>
+          </div>
+        </div>
+        <div class="footer-av" data-footer-part="availability" data-availability data-state="open">
+          <div class="board-head">
+            <h2>Availability</h2>
+            <span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span data-av-label>Available</span></span>
+          </div>
+          <p class="board-count">
+            <span class="board-number"><span data-av-active>0</span><span class="of" aria-hidden="true">/</span><span class="visually-hidden"> of </span><span class="of" data-av-max>10</span></span>
+            <span class="board-unit">clients</span>
+          </p>
+          <ol class="slots" data-av-slots aria-hidden="true">
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+          </ol>
+          <p data-av-status>There's room for your project. New work can start right away.</p>
+        </div>
+      </div>
+
+      <div class="footer-links" data-footer-part="links">
+        <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="Klopem, go to the home page">
             <span class="brand-mark" aria-hidden="true">MNH</span>
             <span>Klopem</span>
@@ -185,24 +223,32 @@
         <nav aria-label="Pages">
           <h2>Pages</h2>
           <ul>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="work.html">Work</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="services.html">Services</a></li>
+              <li><a href="work.html">Work</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
           </ul>
         </nav>
         <div>
           <h2>Contact</h2>
-          <ul>
+          <ul data-footer-extra>
             <li><a href="mailto:klopemserok@gmail.com">klopemserok@gmail.com</a></li>
             <li><a href="https://github.com/klopem" rel="me">GitHub</a></li>
             <li>North Brabant, the Netherlands</li>
           </ul>
         </div>
+        <div>
+          <h2>Language</h2>
+          <ul>
+            <li><a href="../werk.html" hreflang="nl" lang="nl">Nederlands</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer-bottom">
-        <p>&copy; <span data-year>2026</span> Klopem, Mohamad Nour Hammadeh</p>
-        <!-- EDIT: registered with the Dutch Chamber of Commerce (KvK)? Add your number here, e.g. <p>KvK 12345678</p> -->
+
+      <!-- Turn on your KvK number and this bottom line in assets/js/footer-config.js -->
+      <div class="footer-legal" data-footer-part="legal" hidden>
+        <p>&copy; <span data-year>2026</span> Klopem, Mohamad Nour Hammadeh<span data-footer-kvk hidden> &middot; KvK <span data-footer-kvk-number></span></span></p>
         <p><a href="privacy.html">Privacy notice</a></p>
       </div>
     </div>
