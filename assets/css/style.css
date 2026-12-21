@@ -1751,6 +1751,15 @@ a:hover {
   display: none;
 }
 
+.form-status-detail {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
 .form-status[data-type="success"] {
   background: color-mix(in srgb, var(--ok) 14%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
