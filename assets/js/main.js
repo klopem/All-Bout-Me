@@ -37,6 +37,7 @@
       notConfigured: "Het formulier is nog niet gekoppeld aan een verzendservice. Je kunt je bericht wel via je eigen e-mailprogramma sturen: ",
       openMail: "open een e-mail met je bericht",
       mailSubject: "Aanvraag via de website",
+      detail: "Melding van de verzendservice: ",
       copied: "Gekopieerd!",
       copyFailed: "Kopiëren lukte niet. Selecteer het adres en kopieer het zelf.",
       shown: "{n} getoond",
@@ -64,6 +65,7 @@
       notConfigured: "The form isn't connected to a sending service yet. You can still send your message from your own email app: ",
       openMail: "open an email with your message",
       mailSubject: "Enquiry via the website",
+      detail: "Message from the sending service: ",
       copied: "Copied!",
       copyFailed: "Copying didn't work. Select the address and copy it yourself.",
       shown: "{n} shown",
@@ -252,7 +254,7 @@
       }
     }
 
-    var showStatus = function (type, message, link) {
+    var showStatus = function (type, message, link, detail) {
       statusBox.innerHTML = "";
       statusBox.setAttribute("data-type", type);
       statusBox.appendChild(document.createTextNode(message));
@@ -264,7 +266,36 @@
         statusBox.appendChild(a);
         statusBox.appendChild(document.createTextNode("."));
       }
+      if (detail) {
+        var small = document.createElement("span");
+        small.className = "form-status-detail";
+        small.textContent = T.detail + detail;
+        statusBox.appendChild(small);
+      }
       statusBox.focus();
+    };
+
+    // Back from a normal (non-JavaScript) form post: show the thank-you message.
+    var SENT_PARAM = lang === "en" ? "sent" : "verzonden";
+    if (params.get(SENT_PARAM) === "1") {
+      showStatus("success", T.success);
+    }
+
+    // Plan B: a normal form post. The browser leaves the page, sends the form
+    // to the sending service and comes back here with ?verzonden=1 / ?sent=1.
+    var nativeSubmit = function () {
+      var redirect = form.querySelector("[name=redirect]");
+      if (!redirect) {
+        redirect = document.createElement("input");
+        redirect.type = "hidden";
+        redirect.name = "redirect";
+        form.appendChild(redirect);
+      }
+      var back = new URL(window.location.href);
+      back.search = "?" + SENT_PARAM + "=1";
+      back.hash = "";
+      redirect.value = back.toString();
+      HTMLFormElement.prototype.submit.call(form);
     };
 
     var errorFor = function (field) {
@@ -337,12 +368,12 @@
       submitBtn.disabled = true;
       submitBtn.textContent = T.sending;
 
-      var payload = Object.fromEntries(new FormData(form).entries());
-
+      // Sent as ordinary form data with no custom headers, so the browser
+      // doesn't need an extra permission check (a "preflight") first.
       fetch(form.action, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
+        headers: { Accept: "application/json" },
+        body: new FormData(form),
       })
         .then(function (res) {
           return res
@@ -351,15 +382,25 @@
               return {};
             })
             .then(function (json) {
-              if (!res.ok || json.success === false) throw new Error(json.message || res.status);
+              if (!res.ok || json.success === false) {
+                var err = new Error(json.message || "HTTP " + res.status);
+                err.fromService = true;
+                throw err;
+              }
             });
         })
         .then(function () {
           form.reset();
           showStatus("success", T.success);
         })
-        .catch(function () {
-          showStatus("error", T.error, { href: "mailto:" + fallbackEmail, text: fallbackEmail });
+        .catch(function (err) {
+          if (!err.fromService) {
+            // The browser couldn't reach the service (blocked or offline):
+            // try a normal form post instead of giving up.
+            nativeSubmit();
+            return;
+          }
+          showStatus("error", T.error, { href: "mailto:" + fallbackEmail, text: fallbackEmail }, err.message);
         })
         .then(function () {
           submitBtn.disabled = false;
